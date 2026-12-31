@@ -21,6 +21,7 @@ import { WhoWeAreSection } from './components/WhoWeAreSection';
 import { PortfolioDeckSection } from './components/PortfolioDeckSection';
 import { SpotlightAwardsSection } from './components/SpotlightAwardsSection';
 import { FooterSection } from './components/FooterSection';
+import { FilmsProductionPage } from './pages/FilmsProductionPage';
 import {
   DetailModal,
   DetailModalData,
@@ -46,7 +47,35 @@ export default function App() {
     return 'terracotta';
   });
 
+  const [route, setRoute] = useState<'home' | 'films-production'>(() =>
+    typeof window !== 'undefined' &&
+    window.location.hash.startsWith('#/films-production')
+      ? 'films-production'
+      : 'home'
+  );
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // Sync hash changes (#/ <-> #/films-production)
+  useEffect(() => {
+    const syncHash = () => {
+      setRoute(
+        window.location.hash.startsWith('#/films-production')
+          ? 'films-production'
+          : 'home'
+      );
+    };
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, []);
+
+  const navigateRoute = useCallback((next: 'home' | 'films-production') => {
+    const targetHash = next === 'films-production' ? '#/films-production' : '#/';
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+    setRoute(next);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
   const [trackIdx, setTrackIdx] = useState(0);
   // Start paused so browser AudioContext resumes cleanly on user gesture
   const [isPlaying, setIsPlaying] = useState(false);
@@ -534,65 +563,84 @@ export default function App() {
         onOpenShowreel={openShowreel}
         onOpenEnquiry={openEnquiry}
         onToast={showToast}
+        route={route}
+        onNavigateRoute={navigateRoute}
       />
 
-      <main>
-        <HeroSection
-          isPlaying={isPlaying}
-          onTogglePlay={togglePlay}
-          activeTrack={activeTrack}
-          onOpenShowreel={openShowreel}
-          onOpenFirdous={openFirdous}
-          onToast={showToast}
-        />
-
-        <MusicSection
-          activeIndex={trackIdx}
-          onSelectIndex={handleSelectTrack}
-          isPlaying={isPlaying}
-          onTogglePlay={togglePlay}
-          elapsedSec={elapsedSec}
-          durationSec={durationSec}
-          volume={volume}
-          muted={muted}
-          playbackSource={playbackSource}
-          localMp3Name={activeLocalMp3?.name}
-          onVolumeChange={handleVolumeChange}
-          onToggleMute={handleToggleMute}
-          onSeek={handleSeek}
-          onUploadLocalMp3={handleUploadLocalMp3}
-          onClearLocalMp3={handleClearLocalMp3}
-          onOpenYouTube={openTrackYouTube}
-          onBookMusicVideo={() => openEnquiry('Music Video Production')}
-          onToast={showToast}
-        />
-
-        <MusicJourneySection onEnquireMusic={(subj) => openEnquiry(subj)} />
-
-        <FilmsStageSection
-          onWatchFrame={handleWatchFrame}
-          onShareFrame={handleShareFrame}
-        />
-
-        <WhoWeAreSection onOpenProfile={handleOpenCompanyProfile} />
-
-        <PortfolioDeckSection
-          onWatchTab={handleWatchTab}
-          onEnquireTab={(subj) => openEnquiry(subj)}
-        />
-
-        <SpotlightAwardsSection
-          onSelectCard={handleSelectSpotlight}
+      {route === 'films-production' ? (
+        <FilmsProductionPage
+          onBackToMusic={() => navigateRoute('home')}
+          onWatchFirdous={openFirdous}
+          onEnquire={openEnquiry}
+          onSelectSpotlight={handleSelectSpotlight}
           onDownloadProfile={() =>
             showToast(
               'PDF Company Profile deck pending upload — request via Enquiry form.'
             )
           }
-          onStartEnquiry={() => openEnquiry('Company Profile & Collaboration')}
+          onToast={showToast}
         />
-      </main>
+      ) : (
+        <>
+          <main>
+            <HeroSection
+              isPlaying={isPlaying}
+              onTogglePlay={togglePlay}
+              activeTrack={activeTrack}
+              onOpenShowreel={openShowreel}
+              onOpenFirdous={openFirdous}
+              onToast={showToast}
+            />
 
-      <FooterSection onOpenEnquiry={openEnquiry} onToast={showToast} />
+            <MusicSection
+              activeIndex={trackIdx}
+              onSelectIndex={handleSelectTrack}
+              isPlaying={isPlaying}
+              onTogglePlay={togglePlay}
+              elapsedSec={elapsedSec}
+              durationSec={durationSec}
+              volume={volume}
+              muted={muted}
+              playbackSource={playbackSource}
+              localMp3Name={activeLocalMp3?.name}
+              onVolumeChange={handleVolumeChange}
+              onToggleMute={handleToggleMute}
+              onSeek={handleSeek}
+              onUploadLocalMp3={handleUploadLocalMp3}
+              onClearLocalMp3={handleClearLocalMp3}
+              onOpenYouTube={openTrackYouTube}
+              onBookMusicVideo={() => openEnquiry('Music Video Production')}
+              onToast={showToast}
+            />
+
+            <MusicJourneySection onEnquireMusic={(subj) => openEnquiry(subj)} />
+
+            <FilmsStageSection
+              onWatchFrame={handleWatchFrame}
+              onShareFrame={handleShareFrame}
+            />
+
+            <WhoWeAreSection onOpenProfile={handleOpenCompanyProfile} />
+
+            <PortfolioDeckSection
+              onWatchTab={handleWatchTab}
+              onEnquireTab={(subj) => openEnquiry(subj)}
+            />
+
+            <SpotlightAwardsSection
+              onSelectCard={handleSelectSpotlight}
+              onDownloadProfile={() =>
+                showToast(
+                  'PDF Company Profile deck pending upload — request via Enquiry form.'
+                )
+              }
+              onStartEnquiry={() => openEnquiry('Company Profile & Collaboration')}
+            />
+          </main>
+
+          <FooterSection onOpenEnquiry={openEnquiry} onToast={showToast} />
+        </>
+      )}
 
       <VideoModal
         data={videoData}

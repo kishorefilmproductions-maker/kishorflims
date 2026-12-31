@@ -135,6 +135,8 @@ interface NavbarDrawerProps {
   onOpenShowreel: () => void;
   onOpenEnquiry: (preselect?: string) => void;
   onToast: (msg: string) => void;
+  route?: 'home' | 'films-production';
+  onNavigateRoute?: (next: 'home' | 'films-production') => void;
 }
 
 export function NavbarDrawer({
@@ -148,6 +150,8 @@ export function NavbarDrawer({
   activeTrack,
   onOpenEnquiry,
   onToast,
+  route = 'home',
+  onNavigateRoute,
 }: NavbarDrawerProps) {
   const [scrolled, setScrolled] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState<string>('top');
@@ -279,6 +283,15 @@ export function NavbarDrawer({
 
   const handleNavigate = (href: string, sectionId?: string, actionText?: string) => {
     onClose();
+    if (route !== 'home' && onNavigateRoute) {
+      onNavigateRoute('home');
+      window.setTimeout(() => {
+        if (sectionId) setActiveSectionId(sectionId);
+        const target = document.querySelector(href);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+      return;
+    }
     if (sectionId) setActiveSectionId(sectionId);
     const target = document.querySelector(href);
     if (target) {
@@ -317,26 +330,55 @@ export function NavbarDrawer({
             : undefined
         }
       >
-        <div className="kfp-edge flex items-center justify-between">
-          <a
-            href="#top"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavigate('#top', 'top');
-            }}
-            className="flex items-center gap-3 group shrink-0"
-            aria-label="Kishore Film Productions — Home"
-          >
-            <KfCrownMark className="transition-transform duration-300 group-hover:scale-105" />
-            <span className="flex flex-col leading-none text-[#f5edd8]">
-              <span className="text-[11px] font-light tracking-[0.26em] uppercase whitespace-nowrap">
-                Kishore Film
+        <div className="kfp-edge flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+            <a
+              href="#/"
+              onClick={(e) => {
+                e.preventDefault();
+                if (onNavigateRoute) onNavigateRoute('home');
+                else handleNavigate('#top', 'top');
+              }}
+              className="flex items-center gap-3 group shrink-0"
+              aria-label="Kishore Film Productions — Home"
+            >
+              <KfCrownMark className="transition-transform duration-300 group-hover:scale-105" />
+              <span className="hidden sm:flex flex-col leading-none text-[#f5edd8]">
+                <span className="text-[11px] font-light tracking-[0.26em] uppercase whitespace-nowrap">
+                  Kishore Film
+                </span>
+                <span className="text-xs sm:text-[13px] font-black tracking-[0.14em] uppercase whitespace-nowrap mt-0.5">
+                  Productions
+                </span>
               </span>
-              <span className="text-xs sm:text-[13px] font-black tracking-[0.14em] uppercase whitespace-nowrap mt-0.5">
-                Productions
-              </span>
-            </span>
-          </a>
+            </a>
+
+            {/* Compact Header Pill Switcher: MUSIC | FILMS 3D */}
+            {onNavigateRoute && (
+              <div className="kfp-route-pill" role="tablist" aria-label="Switch studio page">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={route === 'home'}
+                  onClick={() => onNavigateRoute('home')}
+                  className={`kfp-route-pill__btn ${route === 'home' ? 'is-active' : ''}`}
+                >
+                  MUSIC
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={route === 'films-production'}
+                  onClick={() => onNavigateRoute('films-production')}
+                  className={`kfp-route-pill__btn ${
+                    route === 'films-production' ? 'is-active' : ''
+                  }`}
+                >
+                  FILMS 3D
+                </button>
+              </div>
+            )}
+          </div>
 
           {/* Razor-sharp 48x48px transparent 3-bar hamburger morphing to × */}
           <button
@@ -445,10 +487,32 @@ export function NavbarDrawer({
           </button>
         </div>
 
+        {/* Prominent Featured 3D Page Switch inside Drawer */}
+        {onNavigateRoute && (
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onNavigateRoute(route === 'films-production' ? 'home' : 'films-production');
+            }}
+            className={`menu__route-card ${route === 'films-production' ? 'is-active' : ''}`}
+          >
+            <span className="flex flex-col text-left">
+              <span className="menu__route-kicker">
+                {route === 'films-production' ? '● VIEWING 3D STAGE' : 'NEW · INTERACTIVE 3D'}
+              </span>
+              <span className="menu__route-title">
+                {route === 'films-production' ? 'Back to Music Home' : 'Films & Production (3D)'}
+              </span>
+            </span>
+            <ArrowRight className="w-4 h-4 shrink-0" />
+          </button>
+        )}
+
         {/* Navigation List 01–08 — Zero Divider Lines */}
         <nav aria-label="Primary studio sections" className="menu__nav">
           {DRAWER_NAV_ITEMS.map((item, idx) => {
-            const isHere = activeSectionId === item.sectionId;
+            const isHere = route === 'home' && activeSectionId === item.sectionId;
             const hasSub = Boolean(item.subItems?.length);
             const isSubOpen = openSubId === item.num;
 
