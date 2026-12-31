@@ -9,9 +9,13 @@ import { CountUpValue, MediaSlot, Reveal } from './KfPrimitives';
 
 interface WhoWeAreSectionProps {
   onOpenProfile: () => void;
+  sectionNum?: string;
 }
 
-export function WhoWeAreSection({ onOpenProfile }: WhoWeAreSectionProps) {
+export function WhoWeAreSection({
+  onOpenProfile,
+  sectionNum = '02',
+}: WhoWeAreSectionProps) {
   const [chapterIdx, setChapterIdx] = useState(2);
   const [autoPlay, setAutoPlay] = useState(false);
   const [activePillarId, setActivePillarId] = useState(LEADERSHIP_PILLARS[0].id);
@@ -47,7 +51,7 @@ export function WhoWeAreSection({ onOpenProfile }: WhoWeAreSectionProps) {
                 className="font-mono-tab text-xs font-bold tracking-[0.2em]"
                 style={{ color: 'var(--acc)' }}
               >
-                04
+                {sectionNum}
               </span>
               <span
                 className="w-8 h-px"
@@ -222,27 +226,11 @@ export function WhoWeAreSection({ onOpenProfile }: WhoWeAreSectionProps) {
               <div className="relative flex-1 min-h-[280px] lg:min-h-full">
                 <MediaSlot
                   src={MEDIA_ASSETS.founderPortrait}
-                  alt="Minimalist film production studio interior with director chairs and lens"
-                  slotCode="PORTRAIT · 4:5"
+                  alt="Karishma Kishore & Akshat Joshi — Kishore Film Productions"
                   filter="sepia(0.24) contrast(1.08) brightness(0.76) saturate(0.72)"
                   className="w-full h-full lg:absolute lg:inset-0"
                   fallbackTitle="Karishma Kishore & Akshat Joshi"
                 />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#0e0d0c]/92 via-transparent to-transparent"
-                />
-                <div className="absolute bottom-4 left-4 right-4 text-[#f5edd8]">
-                  <div
-                    className="font-mono-tab text-[9px] font-bold tracking-[0.2em] uppercase mb-1"
-                    style={{ color: 'var(--acc)' }}
-                  >
-                    Studio Representation
-                  </div>
-                  <div className="text-[11px] leading-snug text-[#cfc7b4]">
-                    Approved portraits of Karishma Kishore &amp; Akshat Joshi pending upload.
-                  </div>
-                </div>
               </div>
             </div>
 

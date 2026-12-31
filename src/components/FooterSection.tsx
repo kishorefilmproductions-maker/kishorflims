@@ -1,21 +1,49 @@
 import React, { useState } from 'react';
 import { ArrowRight, ArrowUp, MapPin } from 'lucide-react';
 import {
+  FILMS_MARQUEE_ITEMS,
   MEDIA_ASSETS,
-  MARQUEE_ITEMS,
-  NAV_ITEMS,
+  MUSIC_MARQUEE_ITEMS,
   SEEN_ON_PLATFORMS,
   SOCIAL_LINKS,
 } from '../data/kfpData';
 import { KfCrownMark } from './KfPrimitives';
 
 interface FooterSectionProps {
+  mode?: 'music' | 'films';
   onOpenEnquiry: (preselect?: string) => void;
+  onSwitchRoute?: (next: 'home' | 'films-production') => void;
   onToast: (msg: string) => void;
 }
 
-export function FooterSection({ onOpenEnquiry, onToast }: FooterSectionProps) {
+const MUSIC_FOOTER_LINKS = [
+  { label: 'Home (Vinyl Hero)', href: '#top' },
+  { label: 'Top Songs (7 YT)', href: '#music' },
+  { label: 'Music Journey (8)', href: '#music-journey' },
+  { label: 'Music Teasers (35mm)', href: '#films' },
+  { label: 'Labels & Stats', href: '#music-bridge' },
+];
+
+const FILMS_FOOTER_LINKS = [
+  { label: 'Clapperboard Hero', href: '#films-top' },
+  { label: 'Featured Cinema', href: '#portfolio' },
+  { label: 'Studio & Founders', href: '#about' },
+  { label: 'All 17 Services', href: '#production-services' },
+  { label: 'Awards & Spotlight', href: '#spotlight' },
+];
+
+export function FooterSection({
+  mode = 'music',
+  onOpenEnquiry,
+  onSwitchRoute,
+  onToast,
+}: FooterSectionProps) {
   const [email, setEmail] = useState('');
+  const isFilms = mode === 'films';
+
+  const marqueeItems = isFilms ? FILMS_MARQUEE_ITEMS : MUSIC_MARQUEE_ITEMS;
+  const exploreLinks = isFilms ? FILMS_FOOTER_LINKS : MUSIC_FOOTER_LINKS;
+  const watermarkText = isFilms ? 'CINEMA' : 'MUSIC';
 
   const handleQuickConnect = (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,7 +52,7 @@ export function FooterSection({ onOpenEnquiry, onToast }: FooterSectionProps) {
       onToast('Please enter a valid email address to connect.');
       return;
     }
-    onToast(`Demo noted for ${cleaned} — official desk email to be connected.`);
+    onToast('Thank you — our Mumbai desk will connect shortly.');
     setEmail('');
   };
 
@@ -37,13 +65,17 @@ export function FooterSection({ onOpenEnquiry, onToast }: FooterSectionProps) {
     <footer
       id="contact"
       className="relative overflow-hidden pt-20 sm:pt-28"
-      style={{ backgroundColor: 'var(--well)', color: 'var(--cream)' }}
+      style={{
+        backgroundColor: 'var(--well)',
+        color: 'var(--cream)',
+        borderTop: '1px solid var(--line)',
+      }}
     >
-      {/* Drifting Dark Monochrome Cover Spotlight */}
+      {/* Subtle Monochrome Backdrop Spotlight */}
       {MEDIA_ASSETS.heroCover && (
         <div
           aria-hidden="true"
-          className="kfp-foot-drift pointer-events-none absolute inset-0 opacity-[0.12] bg-cover bg-center grayscale"
+          className="kfp-foot-drift pointer-events-none absolute inset-0 opacity-[0.09] bg-cover bg-center grayscale"
           style={{
             backgroundImage: `url(${MEDIA_ASSETS.heroCover})`,
             maskImage:
@@ -54,19 +86,19 @@ export function FooterSection({ onOpenEnquiry, onToast }: FooterSectionProps) {
         />
       )}
 
-      {/* Massive Faint CINEMA Watermark */}
+      {/* Architectural Outlined Watermark */}
       <div
         aria-hidden="true"
-        className="kfp-ghost pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 text-[clamp(5.5rem,19vw,17rem)] tracking-[0.06em] whitespace-nowrap opacity-65"
+        className="kfp-ghost pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 text-[clamp(5.5rem,19vw,17rem)] tracking-[0.06em] whitespace-nowrap opacity-60"
       >
-        CINEMA
+        {watermarkText}
       </div>
 
       <div className="kfp-edge relative z-10">
-        {/* Main Asymmetric Footer Grid: Left H2 + Form + 3 Cols | Right Business Enquiries Card */}
+        {/* Main Asymmetric Footer Grid */}
         <div
           className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start pb-16"
-          style={{ borderBottom: '1px solid var(--line)' }}
+          style={{ borderBottom: '1px solid var(--line-2)' }}
         >
           {/* LEFT COLUMN */}
           <div className="lg:col-span-8 flex flex-col gap-12">
@@ -77,15 +109,16 @@ export function FooterSection({ onOpenEnquiry, onToast }: FooterSectionProps) {
                   className="font-mono-tab text-[11px] font-bold tracking-[0.2em] uppercase"
                   style={{ color: 'var(--acc)' }}
                 >
-                  08 · Contact &amp; Collaborations
+                  07 · Contact &amp; Collaborations
                 </span>
               </div>
               <h2 className="mb-8">
                 <span className="block kfp-h-thin text-[clamp(2.3rem,5.2vw,4.5rem)]">
-                  Let&apos;s Create
+                  {isFilms ? "Let's Create" : "Let's Produce"}
                 </span>
                 <span className="block kfp-h-black text-[clamp(2.55rem,5.8vw,5rem)]">
-                  Cinema<span style={{ color: 'var(--acc)' }}>.</span>
+                  {isFilms ? 'Cinema' : 'Music'}
+                  <span style={{ color: 'var(--acc)' }}>.</span>
                 </span>
               </h2>
 
@@ -98,11 +131,11 @@ export function FooterSection({ onOpenEnquiry, onToast }: FooterSectionProps) {
                   boxShadow: 'inset 0 0 0 1px var(--line-2)',
                 }}
               >
-                <label htmlFor="kfp-quick-email" className="sr-only">
+                <label htmlFor={`kfp-quick-email-${mode}`} className="sr-only">
                   Your email
                 </label>
                 <input
-                  id="kfp-quick-email"
+                  id={`kfp-quick-email-${mode}`}
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -127,11 +160,11 @@ export function FooterSection({ onOpenEnquiry, onToast }: FooterSectionProps) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-10">
               <div>
                 <h3 className="font-mono-tab text-[10px] font-bold tracking-[0.22em] uppercase text-[var(--faint)] mb-4">
-                  Explore
+                  {isFilms ? 'Films & Studio' : 'Music'}
                 </h3>
                 <ul className="space-y-2.5 text-sm">
-                  {NAV_ITEMS.slice(0, 6).map((item) => (
-                    <li key={item.num}>
+                  {exploreLinks.map((item) => (
+                    <li key={item.href}>
                       <a
                         href={item.href}
                         onClick={(e) => {
@@ -144,12 +177,28 @@ export function FooterSection({ onOpenEnquiry, onToast }: FooterSectionProps) {
                       </a>
                     </li>
                   ))}
+                  {onSwitchRoute && (
+                    <li className="pt-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onSwitchRoute(isFilms ? 'home' : 'films-production')
+                        }
+                        className="font-bold hover:opacity-80 transition-opacity cursor-pointer"
+                        style={{ color: 'var(--acc)' }}
+                      >
+                        {isFilms
+                          ? 'Switch to Music →'
+                          : 'Explore Films & Production →'}
+                      </button>
+                    </li>
+                  )}
                 </ul>
               </div>
 
               <div>
                 <h3 className="font-mono-tab text-[10px] font-bold tracking-[0.22em] uppercase text-[var(--faint)] mb-4">
-                  Platforms
+                  {isFilms ? 'Platforms' : 'Listen & Watch'}
                 </h3>
                 <ul className="space-y-2.5 text-sm mb-5">
                   {SEEN_ON_PLATFORMS.map((p) => (
@@ -164,7 +213,7 @@ export function FooterSection({ onOpenEnquiry, onToast }: FooterSectionProps) {
                     </li>
                   ))}
                 </ul>
-                <div className="flex flex-wrap gap-3 font-mono-tab text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--faint)]">
+                <div className="flex flex-wrap gap-3 font-mono-tab text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted)]">
                   {SOCIAL_LINKS.map((s) =>
                     s.url ? (
                       <a
@@ -192,83 +241,100 @@ export function FooterSection({ onOpenEnquiry, onToast }: FooterSectionProps) {
 
               <div>
                 <h3 className="font-mono-tab text-[10px] font-bold tracking-[0.22em] uppercase text-[var(--faint)] mb-4">
-                  Contact
+                  Studio
                 </h3>
-                <div className="space-y-3 text-sm text-[var(--muted)]">
+                <div className="space-y-4 text-sm text-[var(--muted)]">
                   <div className="flex items-start gap-2">
                     <MapPin
                       className="w-4 h-4 mt-0.5 shrink-0"
                       style={{ color: 'var(--acc)' }}
                     />
-                    <span>Mumbai, Maharashtra, India</span>
+                    <span className="text-[var(--cream)] font-medium">
+                      Mumbai, Maharashtra, India
+                    </span>
                   </div>
-                  <div>
-                    <div className="font-mono-tab text-[10px] uppercase tracking-[0.16em] text-[var(--faint)]">
-                      Studio Email
-                    </div>
-                    <div className="font-semibold text-[var(--cream)] mt-0.5">
-                      To be provided
-                    </div>
-                  </div>
-                  <div>
-                    <div className="font-mono-tab text-[10px] uppercase tracking-[0.16em] text-[var(--faint)]">
-                      Phone / WhatsApp
-                    </div>
-                    <div className="font-semibold text-[var(--cream)] mt-0.5">
-                      To be provided
-                    </div>
-                  </div>
-                  <div>
-                    <div className="font-mono-tab text-[10px] uppercase tracking-[0.16em] text-[var(--faint)]">
-                      Office Address
-                    </div>
-                    <div className="font-semibold text-[var(--cream)] mt-0.5">
-                      To be provided
-                    </div>
-                  </div>
+                  <p className="text-xs leading-relaxed text-[var(--faint)]">
+                    Honouring Legacy. Creating Cinema. Inspiring Generations.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenEnquiry(
+                        isFilms
+                          ? 'Films & Production Enquiry'
+                          : 'Music Video Enquiry'
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 font-mono-tab text-[11px] font-bold tracking-[0.14em] uppercase hover:opacity-80 transition-opacity cursor-pointer"
+                    style={{ color: 'var(--acc)' }}
+                  >
+                    Start an Enquiry
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* RIGHT: #1b1a18 Rounded BUSINESS ENQUIRIES Card */}
+          {/* RIGHT: Solid #1b1a18 Rounded BUSINESS ENQUIRIES Card */}
           <div className="lg:col-span-4 lg:mt-6">
-            <div className="kfp-card rounded-[16px] p-7 sm:p-8 flex flex-col justify-between gap-7">
+            <div
+              className="rounded-[16px] p-7 sm:p-8 flex flex-col justify-between gap-7"
+              style={{
+                backgroundColor: '#1b1a18',
+                border: '1px solid rgba(245, 237, 216, 0.14)',
+                boxShadow: '0 24px 60px rgba(0, 0, 0, 0.5)',
+              }}
+            >
               <div>
                 <div
                   className="font-mono-tab text-[10px] font-bold tracking-[0.2em] uppercase mb-2.5"
                   style={{ color: 'var(--acc)' }}
                 >
-                  Business Enquiries
+                  {isFilms ? 'Production Enquiries' : 'Music & Label Desk'}
                 </div>
                 <h3 className="text-2xl font-black uppercase tracking-tight text-[var(--cream)] leading-tight mb-3">
-                  Start Your Next Production
+                  {isFilms
+                    ? 'Start Your Next Production'
+                    : 'Launch Your Next Release'}
                 </h3>
                 <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed mb-6">
-                  Booking music videos, brand films, OTT originals, television
-                  shows, feature co-productions, and celebrity coordination out
-                  of Mumbai.
+                  {isFilms
+                    ? 'Booking feature films, brand commercials, OTT originals, television shows, and celebrity line production out of Mumbai.'
+                    : 'Producing high-impact music videos, label singles, artist collaborations, and 4K visual rollouts out of Mumbai.'}
                 </p>
 
                 {/* Highlight Stats inside Card */}
                 <div
                   className="grid grid-cols-2 gap-3 pt-5"
-                  style={{ borderTop: '1px solid var(--line)' }}
+                  style={{ borderTop: '1px solid var(--line-2)' }}
                 >
-                  <div className="kfp-card-well rounded-xl p-3.5">
+                  <div
+                    className="rounded-xl p-3.5"
+                    style={{
+                      backgroundColor: '#121110',
+                      border: '1px solid rgba(245, 237, 216, 0.1)',
+                    }}
+                  >
                     <div className="text-xl font-black text-[var(--cream)]">
-                      200+
+                      {isFilms ? '200+' : '55+'}
                     </div>
                     <div className="font-mono-tab text-[9px] uppercase tracking-[0.14em] text-[var(--faint)] mt-0.5">
-                      Ad Shoots
+                      {isFilms ? 'Ad Shoots' : 'Music Videos'}
                     </div>
                   </div>
-                  <div className="kfp-card-well rounded-xl p-3.5">
+                  <div
+                    className="rounded-xl p-3.5"
+                    style={{
+                      backgroundColor: '#121110',
+                      border: '1px solid rgba(245, 237, 216, 0.1)',
+                    }}
+                  >
                     <div className="text-xl font-black text-[var(--cream)]">
-                      55+
+                      {isFilms ? '17' : '1.1M+'}
                     </div>
                     <div className="font-mono-tab text-[9px] uppercase tracking-[0.14em] text-[var(--faint)] mt-0.5">
-                      Music Videos
+                      {isFilms ? 'Services' : 'Top Song'}
                     </div>
                   </div>
                 </div>
@@ -276,7 +342,11 @@ export function FooterSection({ onOpenEnquiry, onToast }: FooterSectionProps) {
 
               <button
                 type="button"
-                onClick={() => onOpenEnquiry('Business Enquiry')}
+                onClick={() =>
+                  onOpenEnquiry(
+                    isFilms ? 'Films & Production Enquiry' : 'Music Video Enquiry'
+                  )
+                }
                 className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs font-bold tracking-[0.14em] uppercase transition-transform hover:-translate-y-0.5 cursor-pointer"
                 style={{
                   backgroundColor: 'var(--acc)',
@@ -291,40 +361,40 @@ export function FooterSection({ onOpenEnquiry, onToast }: FooterSectionProps) {
         </div>
       </div>
 
-      {/* Full-Width Continuous Horizontal Marquee Ticker */}
-      <div
-        className="relative overflow-hidden py-4 select-none"
-        style={{
-          backgroundColor: 'var(--bg)',
-          borderBottom: '1px solid var(--line)',
-        }}
-        aria-hidden="true"
-      >
+      {/* Vivid High-Contrast Live-Theme-Reactive Horizontal Marquee Band */}
+      <div className="kfp-marquee-band" aria-hidden="true">
         <div className="kfp-marquee-track">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((phrase, idx) => (
-            <span
-              key={idx}
-              className="font-mono-tab text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--muted)] whitespace-nowrap flex items-center"
-            >
-              <span>{phrase}</span>
-              <span className="mx-7 text-xs" style={{ color: 'var(--acc)' }}>
-                ✦
-              </span>
-            </span>
-          ))}
+          {[...marqueeItems, ...marqueeItems, ...marqueeItems].map(
+            (phrase, idx) => {
+              const variant =
+                idx % 3 === 0
+                  ? 'is-cream'
+                  : idx % 3 === 1
+                    ? 'is-accent'
+                    : 'is-outline';
+              return (
+                <span key={`${phrase}-${idx}`} className="kfp-marquee-item">
+                  <span className={`kfp-marquee-word ${variant}`}>
+                    {phrase}
+                  </span>
+                  <span className="kfp-marquee-star">✦</span>
+                </span>
+              );
+            }
+          )}
         </div>
       </div>
 
       {/* Bottom Legal Bar + Back to Top */}
       <div className="kfp-edge py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-        <p className="text-xs text-[var(--faint)]">
+        <p className="text-xs text-[var(--muted)]">
           © 2026 Kishore Film Productions · Born from Legacy. Driven by Vision.
           Defined by Cinema.
         </p>
 
         <button
           type="button"
-          onClick={() => scrollTo('#top')}
+          onClick={() => scrollTo(isFilms ? '#films-top' : '#top')}
           className="inline-flex items-center gap-2 font-mono-tab text-[10px] font-bold tracking-[0.18em] uppercase text-[var(--cream)] hover:text-[var(--acc)] transition-colors cursor-pointer"
         >
           Back to Top

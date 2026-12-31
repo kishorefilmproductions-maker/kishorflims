@@ -377,16 +377,17 @@ export function Cinema3DHero({
 
   const cueText =
     cuePhase === 'holding'
-      ? 'Release to Snap!'
+      ? 'Release'
       : cuePhase === 'clapped'
-        ? `CLAP! · TAKE ${takeLabel}`
-        : 'Hold & Release to Clap';
+        ? `TAKE ${takeLabel}`
+        : 'Hold & Release';
 
   const topClusterWords = SERVICE_WORDS.filter((w) => w.cluster === 'top');
   const bottomClusterWords = SERVICE_WORDS.filter((w) => w.cluster === 'bottom');
 
   return (
     <section
+      id="films-top"
       ref={heroRef}
       aria-label="Kishore Film Productions Interactive Clapperboard"
       className="slate-hero"
@@ -963,7 +964,7 @@ export function Cinema3DHero({
             className="slate-pill"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Back to Music</span>
+            <span>Music</span>
           </button>
           <button
             type="button"
@@ -987,7 +988,7 @@ export function Cinema3DHero({
             ) : (
               <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
             )}
-            <span>{soundOn ? 'Sound On' : 'Sound Off'}</span>
+            <span>{soundOn ? 'Sound' : 'Muted'}</span>
           </button>
 
           <button

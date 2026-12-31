@@ -22,26 +22,27 @@ interface DrawerNavItem {
   tag: string;
   href: string;
   desc: string;
+  switchRoute?: 'home' | 'films-production';
   subTitle?: string;
   subItems?: SubMenuItem[];
 }
 
-const DRAWER_NAV_ITEMS: DrawerNavItem[] = [
+const MUSIC_NAV_ITEMS: DrawerNavItem[] = [
   {
     num: '01',
     sectionId: 'top',
     label: 'Home',
-    tag: 'HERO',
+    tag: 'VINYL HERO',
     href: '#top',
-    desc: 'Hero vinyl showcase, studio overview & platform highlights.',
+    desc: 'Glossy 12-inch vinyl showcase, top YouTube song & label links.',
   },
   {
     num: '02',
     sectionId: 'music',
-    label: 'Music',
-    tag: '7 TOP SONGS',
+    label: 'Top Songs',
+    tag: '7 YT',
     href: '#music',
-    desc: 'Play verified tracks from @kishorefilmproductions & production capabilities.',
+    desc: '7 verified @kishorefilmproductions tracks & music video craft.',
     subTitle: 'Music Sections',
     subItems: [
       { label: 'Side A · Top Songs', href: '#music', actionText: 'Side A' },
@@ -52,25 +53,69 @@ const DRAWER_NAV_ITEMS: DrawerNavItem[] = [
     num: '03',
     sectionId: 'music-journey',
     label: 'Music Journey',
-    tag: '8 SHOWCASES',
+    tag: '8 RELEASES',
     href: '#music-journey',
-    desc: 'Interactive route timeline across 55+ music video productions.',
+    desc: '8-stop interactive timeline from Pyaar Di Drift to Nigaah Tujh Par.',
   },
   {
     num: '04',
     sectionId: 'films',
-    label: 'Films & Reels',
-    tag: '6 REELS',
+    label: 'Music Teasers',
+    tag: '35MM',
     href: '#films',
-    desc: '35mm sprocket projector stage featuring FIRDOUS & official teasers.',
+    desc: '35mm projector stage with verified teasers & full music videos.',
   },
   {
     num: '05',
+    sectionId: 'music-bridge',
+    label: 'Labels & Stats',
+    tag: 'ZEE MUSIC',
+    href: '#music-bridge',
+    desc: '55+ music videos, 13K subscribers & Zee Music collaborations.',
+  },
+  {
+    num: '06',
+    sectionId: 'switch-films',
+    label: 'Switch to Films',
+    tag: '→',
+    href: '#/films-production',
+    desc: 'Explore FIRDOUS, TV, OTT, 200+ commercials, founders & 17 services.',
+    switchRoute: 'films-production',
+  },
+  {
+    num: '07',
+    sectionId: 'contact',
+    label: 'Contact',
+    tag: 'ENQUIRE',
+    href: '#contact',
+    desc: 'Music video enquiries, artist collaborations & label briefs.',
+  },
+];
+
+const FILMS_NAV_ITEMS: DrawerNavItem[] = [
+  {
+    num: '01',
+    sectionId: 'films-top',
+    label: 'Clapperboard Hero',
+    tag: 'INTERACTIVE',
+    href: '#films-top',
+    desc: 'Hold-to-open, release-to-clap slate & 12 service triggers.',
+  },
+  {
+    num: '02',
+    sectionId: 'portfolio',
+    label: 'Featured Cinema',
+    tag: 'FIRDOUS',
+    href: '#portfolio',
+    desc: 'Kashmir feature film, mythological TV, 200+ ads & OTT originals.',
+  },
+  {
+    num: '03',
     sectionId: 'about',
-    label: 'Who We Are',
+    label: 'Studio & Founders',
     tag: 'EST. 2017',
     href: '#about',
-    desc: 'Year ruler, founding tribute & creative leadership from Mumbai.',
+    desc: '5-chapter year ruler, Karishma Kishore, Akshat Joshi & pillars.',
     subTitle: 'Studio Chapters',
     subItems: [
       { label: 'Legacy Story', href: '#about', actionText: 'Legacy' },
@@ -80,37 +125,37 @@ const DRAWER_NAV_ITEMS: DrawerNavItem[] = [
     ],
   },
   {
+    num: '04',
+    sectionId: 'production-services',
+    label: 'All 17 Services',
+    tag: '4 PILLARS',
+    href: '#production-services',
+    desc: 'End-to-end film, TV, commercial, creative & line production.',
+  },
+  {
+    num: '05',
+    sectionId: 'spotlight',
+    label: 'Awards & Spotlight',
+    tag: '6 HONOURS',
+    href: '#spotlight',
+    desc: 'Dadasaheb Phalke, LOT 2025, Indian Excellence & press deck.',
+  },
+  {
     num: '06',
-    sectionId: 'portfolio',
-    label: 'Films & Craft',
-    tag: '17 SERVICES',
-    href: '#portfolio',
-    desc: 'End-to-end production solutions under one roof.',
-    subTitle: 'Portfolio Categories',
-    subItems: [
-      { label: 'FIRDOUS Feature', href: '#portfolio', actionText: 'FILMS' },
-      { label: 'Mythological TV', href: '#portfolio', actionText: 'TV' },
-      { label: '200+ Commercials', href: '#portfolio', actionText: 'ADS' },
-      { label: 'OTT & Digital', href: '#portfolio', actionText: 'OTT' },
-      { label: 'All 17 Services', href: '#portfolio', actionText: 'SERVICES' },
-      { label: 'Upcoming Slate', href: '#portfolio', actionText: 'SLATE' },
-    ],
+    sectionId: 'switch-music',
+    label: 'Switch to Music',
+    tag: '→',
+    href: '#/',
+    desc: 'Return to the vinyl showcase, 7 YouTube hits & music teasers.',
+    switchRoute: 'home',
   },
   {
     num: '07',
-    sectionId: 'spotlight',
-    label: 'Awards',
-    tag: '6 HONOURS',
-    href: '#spotlight',
-    desc: 'Dadasaheb Phalke, LOT 2025, press coverage & behind the scenes.',
-  },
-  {
-    num: '08',
     sectionId: 'contact',
     label: 'Contact',
     tag: 'ENQUIRE',
     href: '#contact',
-    desc: 'Production enquiries, brand collaborations & partnerships.',
+    desc: 'Film co-productions, brand films, OTT & line production briefs.',
   },
 ];
 
@@ -191,9 +236,19 @@ export function NavbarDrawer({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Active scroll section spy so ● YOU ARE HERE stays live
+  const navItems = route === 'films-production' ? FILMS_NAV_ITEMS : MUSIC_NAV_ITEMS;
+
+  // Reset active section cleanly when switching pages
   useEffect(() => {
-    const sectionIds = DRAWER_NAV_ITEMS.map((i) => i.sectionId);
+    setActiveSectionId(route === 'films-production' ? 'films-top' : 'top');
+    setOpenSubId(null);
+  }, [route]);
+
+  // Active scroll section spy so ● YOU ARE HERE stays live for the active page
+  useEffect(() => {
+    const sectionIds = navItems
+      .filter((i) => !i.switchRoute)
+      .map((i) => i.sectionId);
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));
@@ -217,7 +272,7 @@ export function NavbarDrawer({
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [navItems]);
 
   // Body scroll lock, Escape key, focus management
   useEffect(() => {
@@ -281,19 +336,14 @@ export function NavbarDrawer({
     }, 180);
   };
 
-  const handleNavigate = (href: string, sectionId?: string, actionText?: string) => {
+  const handleNavigate = (item: DrawerNavItem, actionText?: string) => {
     onClose();
-    if (route !== 'home' && onNavigateRoute) {
-      onNavigateRoute('home');
-      window.setTimeout(() => {
-        if (sectionId) setActiveSectionId(sectionId);
-        const target = document.querySelector(href);
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 120);
+    if (item.switchRoute && onNavigateRoute) {
+      onNavigateRoute(item.switchRoute);
       return;
     }
-    if (sectionId) setActiveSectionId(sectionId);
-    const target = document.querySelector(href);
+    setActiveSectionId(item.sectionId);
+    const target = document.querySelector(item.href);
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (actionText) {
@@ -310,7 +360,7 @@ export function NavbarDrawer({
 
   const activeFlyoutItem =
     isDesktop && openSubId
-      ? DRAWER_NAV_ITEMS.find((i) => i.num === openSubId && i.subItems?.length) ?? null
+      ? navItems.find((i) => i.num === openSubId && i.subItems?.length) ?? null
       : null;
 
   return (
@@ -331,54 +381,26 @@ export function NavbarDrawer({
         }
       >
         <div className="kfp-edge flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 sm:gap-5 min-w-0">
-            <a
-              href="#/"
-              onClick={(e) => {
-                e.preventDefault();
-                if (onNavigateRoute) onNavigateRoute('home');
-                else handleNavigate('#top', 'top');
-              }}
-              className="flex items-center gap-3 group shrink-0"
-              aria-label="Kishore Film Productions — Home"
-            >
-              <KfCrownMark className="transition-transform duration-300 group-hover:scale-105" />
-              <span className="hidden sm:flex flex-col leading-none text-[#f5edd8]">
-                <span className="text-[11px] font-light tracking-[0.26em] uppercase whitespace-nowrap">
-                  Kishore Film
-                </span>
-                <span className="text-xs sm:text-[13px] font-black tracking-[0.14em] uppercase whitespace-nowrap mt-0.5">
-                  Productions
-                </span>
+          <a
+            href="#/"
+            onClick={(e) => {
+              e.preventDefault();
+              if (onNavigateRoute) onNavigateRoute('home');
+              else window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex items-center gap-3 group shrink-0"
+            aria-label="Kishore Film Productions — Home"
+          >
+            <KfCrownMark className="transition-transform duration-300 group-hover:scale-105" />
+            <span className="hidden sm:flex flex-col leading-none text-[#f5edd8]">
+              <span className="text-[11px] font-light tracking-[0.26em] uppercase whitespace-nowrap">
+                Kishore Film
               </span>
-            </a>
-
-            {/* Compact Header Pill Switcher: MUSIC | FILMS 3D */}
-            {onNavigateRoute && (
-              <div className="kfp-route-pill" role="tablist" aria-label="Switch studio page">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={route === 'home'}
-                  onClick={() => onNavigateRoute('home')}
-                  className={`kfp-route-pill__btn ${route === 'home' ? 'is-active' : ''}`}
-                >
-                  MUSIC
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={route === 'films-production'}
-                  onClick={() => onNavigateRoute('films-production')}
-                  className={`kfp-route-pill__btn ${
-                    route === 'films-production' ? 'is-active' : ''
-                  }`}
-                >
-                  FILMS 3D
-                </button>
-              </div>
-            )}
-          </div>
+              <span className="text-xs sm:text-[13px] font-black tracking-[0.14em] uppercase whitespace-nowrap mt-0.5">
+                Productions
+              </span>
+            </span>
+          </a>
 
           {/* Razor-sharp 48x48px transparent 3-bar hamburger morphing to × */}
           <button
@@ -424,7 +446,10 @@ export function NavbarDrawer({
                 type="button"
                 role="menuitem"
                 onClick={() =>
-                  handleNavigate(sub.href, activeFlyoutItem.sectionId, sub.actionText)
+                  handleNavigate(
+                    { ...activeFlyoutItem, href: sub.href, switchRoute: undefined },
+                    sub.actionText
+                  )
                 }
                 className="menu-flyout__link"
               >
@@ -487,45 +512,53 @@ export function NavbarDrawer({
           </button>
         </div>
 
-        {/* Prominent Featured 3D Page Switch inside Drawer */}
+        {/* Crisp 2-Page Switcher Pair inside Drawer */}
         {onNavigateRoute && (
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onNavigateRoute(route === 'films-production' ? 'home' : 'films-production');
-            }}
-            className={`menu__route-card ${route === 'films-production' ? 'is-active' : ''}`}
-          >
-            <span className="flex flex-col text-left">
-              <span className="menu__route-kicker">
-                {route === 'films-production' ? '● VIEWING 3D STAGE' : 'NEW · INTERACTIVE 3D'}
-              </span>
-              <span className="menu__route-title">
-                {route === 'films-production' ? 'Back to Music Home' : 'Films & Production (3D)'}
-              </span>
-            </span>
-            <ArrowRight className="w-4 h-4 shrink-0" />
-          </button>
+          <div className="menu__page-switch" role="tablist" aria-label="Switch studio page">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={route === 'home'}
+              onClick={() => {
+                onClose();
+                onNavigateRoute('home');
+              }}
+              className={`menu__page-tab ${route === 'home' ? 'is-active' : ''}`}
+            >
+              MUSIC
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={route === 'films-production'}
+              onClick={() => {
+                onClose();
+                onNavigateRoute('films-production');
+              }}
+              className={`menu__page-tab ${route === 'films-production' ? 'is-active' : ''}`}
+            >
+              FILMS &amp; PRODUCTION
+            </button>
+          </div>
         )}
 
-        {/* Navigation List 01–08 — Zero Divider Lines */}
-        <nav aria-label="Primary studio sections" className="menu__nav">
-          {DRAWER_NAV_ITEMS.map((item, idx) => {
-            const isHere = route === 'home' && activeSectionId === item.sectionId;
+        {/* Active Page Numbered Anchor Links (01–07) */}
+        <nav aria-label="Current page sections" className="menu__nav">
+          {navItems.map((item, idx) => {
+            const isHere = !item.switchRoute && activeSectionId === item.sectionId;
             const hasSub = Boolean(item.subItems?.length);
             const isSubOpen = openSubId === item.num;
 
             return (
               <div
-                key={item.num}
+                key={`${route}-${item.num}`}
                 ref={(el) => {
                   rowRefs.current[item.num] = el;
                 }}
                 className={`menu__item ${isOpen ? 'is-in' : ''} ${
                   isHere ? 'is-here' : ''
                 } ${isSubOpen ? 'is-expanded' : ''}`}
-                style={{ transitionDelay: isOpen ? `${0.22 + idx * 0.045}s` : '0s' }}
+                style={{ transitionDelay: isOpen ? `${0.2 + idx * 0.04}s` : '0s' }}
                 onMouseEnter={() => handleRowEnter(item)}
                 onMouseLeave={handleScheduleCloseFlyout}
               >
@@ -536,7 +569,7 @@ export function NavbarDrawer({
                       if (!isDesktop && hasSub) {
                         setOpenSubId((prev) => (prev === item.num ? null : item.num));
                       } else {
-                        handleNavigate(item.href, item.sectionId);
+                        handleNavigate(item);
                       }
                     }}
                     className="menu__row-btn"
@@ -583,7 +616,10 @@ export function NavbarDrawer({
                               key={sub.label}
                               type="button"
                               onClick={() =>
-                                handleNavigate(sub.href, item.sectionId, sub.actionText)
+                                handleNavigate(
+                                  { ...item, href: sub.href, switchRoute: undefined },
+                                  sub.actionText
+                                )
                               }
                               className="menu-flyout__link"
                             >

@@ -154,7 +154,7 @@ export function VideoModal({
                       border: '1px solid rgba(245,237,216,0.18)',
                     }}
                   >
-                    Paste YouTube URL in kfpData.ts
+                    Private Screener
                   </span>
                 </div>
               </>
@@ -270,7 +270,7 @@ export function EnquiryModal({
       return;
     }
     setSubmitted(true);
-    onToast('Demo enquiry captured — official routing to be connected.');
+    onToast('Enquiry received — our Mumbai desk will be in touch.');
   };
 
   const inputStyle: React.CSSProperties = {
@@ -300,8 +300,7 @@ export function EnquiryModal({
                 Start an Enquiry
               </h3>
               <p className="text-xs sm:text-sm text-[#cfc7b4] mt-1">
-                Share your brief below. Official studio email routing will be
-                connected before launch.
+                Tell us about your project, timeline, and format.
               </p>
             </div>
 
@@ -417,14 +416,13 @@ export function EnquiryModal({
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <h3 className="text-2xl font-black uppercase tracking-tight text-[#f5edd8] mb-2">
-              Demo Enquiry Received
+              Enquiry Received
             </h3>
             <p className="text-sm text-[#cfc7b4] max-w-md leading-relaxed mb-6">
               Thank you, <strong className="text-[#f5edd8]">{fullName}</strong>.
               Your brief for{' '}
-              <strong className="text-[#f5edd8]">{enquiryType}</strong> has been
-              recorded in this preview session. Official studio email &amp;
-              WhatsApp routing will be connected prior to launch.
+              <strong className="text-[#f5edd8]">{enquiryType}</strong> is with
+              our Mumbai team.
             </p>
             <button
               type="button"

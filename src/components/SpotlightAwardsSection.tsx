@@ -7,12 +7,14 @@ interface SpotlightAwardsSectionProps {
   onSelectCard: (card: SpotlightCard) => void;
   onDownloadProfile: () => void;
   onStartEnquiry: () => void;
+  sectionNum?: string;
 }
 
 export function SpotlightAwardsSection({
   onSelectCard,
   onDownloadProfile,
   onStartEnquiry,
+  sectionNum = '04',
 }: SpotlightAwardsSectionProps) {
   const shelfRef = useRef<HTMLDivElement>(null);
 
@@ -41,7 +43,7 @@ export function SpotlightAwardsSection({
                 className="font-mono-tab text-xs font-bold tracking-[0.2em]"
                 style={{ color: 'var(--acc)' }}
               >
-                06
+                {sectionNum}
               </span>
               <span
                 className="w-8 h-px"
@@ -244,21 +246,10 @@ export function SpotlightAwardsSection({
                 <h3 className="text-lg font-black uppercase tracking-tight text-[var(--cream)]">
                   Company Profile Deck
                 </h3>
-                <p className="text-xs sm:text-sm text-[var(--muted)] mt-1 max-w-[56ch]">
-                  Access a concise overview of Kishore Film Productions, our 17
-                  core capabilities, verified releases, and honours for brand
-                  and label decks.
+                <p className="text-xs sm:text-sm text-[var(--muted)] mt-1 max-w-[48ch]">
+                  Studio overview, production capabilities, releases, and
+                  honours from Kishore Film Productions.
                 </p>
-                <div
-                  className="inline-flex items-center mt-3 px-3 py-1 rounded-full font-mono-tab text-[10px] font-semibold tracking-[0.08em]"
-                  style={{
-                    color: '#cfc7b4',
-                    backgroundColor: 'var(--well)',
-                    boxShadow: 'inset 0 0 0 1px var(--line)',
-                  }}
-                >
-                  For OTT Platforms · Studios · Brands · Investors
-                </div>
               </div>
             </div>
 

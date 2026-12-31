@@ -13,7 +13,7 @@
   --surface-2: #2a2825;
   --cream: #f5edd8;
   --muted: #cfc7b4;
-  --faint: #8f887a;
+  --faint: #a49b8c;
   --ink: #121110;
 
   /* Default Switchable Accent: Terracotta / Champagne */
@@ -23,9 +23,9 @@
   --acc-ring: color-mix(in srgb, var(--acc) 45%, transparent);
 
   /* Hairlines & Depth */
-  --line: rgba(245, 237, 216, 0.12);
-  --line-2: rgba(245, 237, 216, 0.16);
-  --line-3: rgba(245, 237, 216, 0.30);
+  --line: rgba(245, 237, 216, 0.14);
+  --line-2: rgba(245, 237, 216, 0.20);
+  --line-3: rgba(245, 237, 216, 0.34);
   --shadow-lift: 0 30px 60px rgba(0, 0, 0, 0.55);
 
   /* Typography */
@@ -396,14 +396,60 @@ footer#contact {
   animation: footDrift 20s ease-in-out infinite;
 }
 
+.kfp-marquee-band {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 0;
+  user-select: none;
+  background-color: var(--surface);
+  border-top: 1.5px solid var(--acc);
+  border-bottom: 1px solid var(--line-2);
+}
+
 .kfp-marquee-track {
   display: flex;
+  align-items: center;
   width: max-content;
-  animation: kfpMarquee 36s linear infinite;
+  animation: kfpMarquee 32s linear infinite;
 }
 
 .kfp-marquee-track:hover {
   animation-play-state: paused;
+}
+
+.kfp-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.kfp-marquee-word {
+  font-family: var(--font);
+  font-size: clamp(1.15rem, 2.2vw, 1.85rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.kfp-marquee-word.is-cream {
+  color: var(--cream);
+}
+
+.kfp-marquee-word.is-accent {
+  color: var(--acc);
+}
+
+.kfp-marquee-word.is-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.3px var(--cream);
+}
+
+.kfp-marquee-star {
+  margin: 0 clamp(22px, 2.8vw, 38px);
+  color: var(--acc);
+  font-size: clamp(0.95rem, 1.4vw, 1.25rem);
+  line-height: 1;
 }
 
 .kfp-stage-in {
@@ -1716,83 +1762,45 @@ footer#contact {
 }
 
 /* =========================================================
-   Header Page Switcher Pill (MUSIC | FILMS 3D) & 3D Route Card
+   Drawer Dual-Page Switcher Pair (MUSIC | FILMS & PRODUCTION)
    ========================================================= */
-.kfp-route-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px;
-  border-radius: 9999px;
-  background: rgba(18, 17, 16, 0.72);
-  border: 1px solid rgba(245, 237, 216, 0.16);
+.menu__page-switch {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 5px;
+  border-radius: 12px;
+  background: #191715;
+  border: 1px solid rgba(245, 237, 216, 0.14);
   flex-shrink: 0;
 }
 
-.kfp-route-pill__btn {
+.menu__page-tab {
+  position: relative;
   border: 0;
+  border-radius: 8px;
+  padding: 11px 10px;
   background: transparent;
-  color: rgba(245, 237, 216, 0.72);
+  color: #cfc7b4;
   font-family: var(--mono);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-weight: 800;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  padding: 6px 12px;
-  border-radius: 9999px;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.kfp-route-pill__btn:hover {
+.menu__page-tab:hover {
   color: var(--cream);
+  background: rgba(245, 237, 216, 0.08);
 }
 
-.kfp-route-pill__btn.is-active {
+.menu__page-tab.is-active {
   background: var(--acc);
   color: #121110;
-}
-
-.menu__route-card {
-  margin-top: 12px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--acc) 36%, transparent);
-  background: color-mix(in srgb, var(--acc) 12%, #191715);
-  color: var(--cream);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-  flex-shrink: 0;
-}
-
-.menu__route-card:hover {
-  background: var(--acc);
-  color: #121110;
-  transform: translateY(-1px);
-}
-
-.menu__route-kicker {
-  font-family: var(--mono);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--acc);
-}
-
-.menu__route-card:hover .menu__route-kicker {
-  color: #121110;
-}
-
-.menu__route-title {
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  margin-top: 2px;
 }
 
 /* =========================================================

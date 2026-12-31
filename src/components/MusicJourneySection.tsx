@@ -121,7 +121,7 @@ export function MusicJourneySection({
                 aria-hidden="true"
               />
               <span className="font-mono-tab text-[11px] font-semibold tracking-[0.2em] uppercase text-[var(--faint)]">
-                Only Music · 8-Stop Showcase
+                Selected Releases
               </span>
             </div>
             <h2>
@@ -155,7 +155,7 @@ export function MusicJourneySection({
               {autoPlay ? (
                 <>
                   <Pause className="w-3.5 h-3.5 fill-current" />
-                  {isHoveringCard ? 'Paused (Hover)' : 'Auto-Play'}
+                  {isHoveringCard ? 'Paused' : 'Auto-Play'}
                 </>
               ) : (
                 <>

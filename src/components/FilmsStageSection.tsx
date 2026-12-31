@@ -29,11 +29,13 @@ export function FilmsStageSection({
   const [elapsedMs, setElapsedMs] = useState(0);
   const [isFrozen, setIsFrozen] = useState(false);
 
+  const rowRef = useRef<HTMLDivElement>(null);
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const frame = FILM_FRAMES[activeIdx];
   const segmentPct = Math.min(100, (elapsedMs / REEL_DURATION_MS) * 100);
 
   // Auto-advance segmented progress bar & live ticking timecode (100ms tick, pauses on hover)
+  // NEVER scrolls the browser window or thumbnail strip automatically.
   useEffect(() => {
     if (isFrozen) return;
     const id = window.setInterval(() => {
@@ -49,24 +51,19 @@ export function FilmsStageSection({
     return () => window.clearInterval(id);
   }, [isFrozen]);
 
-  // Smoothly scroll active expanded thumbnail into view on narrow/horizontal scroll strip
-  useEffect(() => {
-    const el = thumbRefs.current[activeIdx];
-    if (el && el.parentElement) {
-      const strip = el.parentElement.parentElement;
-      if (strip && strip.scrollWidth > strip.clientWidth) {
-        el.scrollIntoView({
-          behavior: 'smooth',
-          inline: 'center',
-          block: 'nearest',
-        });
-      }
-    }
-  }, [activeIdx]);
+  // Scroll ONLY the horizontal thumbnail strip itself — called solely on explicit user action
+  const scrollThumbInsideRow = (idx: number) => {
+    const row = rowRef.current;
+    const el = thumbRefs.current[idx];
+    if (!row || !el || row.scrollWidth <= row.clientWidth) return;
+    const targetLeft = el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2;
+    row.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  };
 
   const selectFrame = (idx: number) => {
     setActiveIdx(idx);
     setElapsedMs(0);
+    window.requestAnimationFrame(() => scrollThumbInsideRow(idx));
   };
 
   const handlePrev = () => {
@@ -113,15 +110,15 @@ export function FilmsStageSection({
                 aria-hidden="true"
               />
               <span className="font-mono-tab text-[11px] font-semibold tracking-[0.2em] uppercase text-[var(--faint)]">
-                Films &amp; Reels · Reactive 35mm Projector
+                35mm Reel
               </span>
             </div>
             <h2>
               <span className="block kfp-h-thin text-[clamp(2.1rem,4.4vw,3.8rem)]">
-                Films &amp;
+                Music
               </span>
               <span className="block kfp-h-black text-[clamp(2.35rem,5vw,4.35rem)]">
-                Reels<span style={{ color: 'var(--acc)' }}>.</span>
+                Teasers<span style={{ color: 'var(--acc)' }}>.</span>
               </span>
             </h2>
           </div>
@@ -320,7 +317,7 @@ export function FilmsStageSection({
               }}
             >
               <div className="kfp-sprockets" aria-hidden="true" />
-              <div className="kfp-scroll-x overflow-x-auto px-4 sm:px-6 py-3">
+              <div ref={rowRef} className="kfp-scroll-x overflow-x-auto px-4 sm:px-6 py-3">
                 <div className="flex gap-3 min-w-[820px]">
                   {FILM_FRAMES.map((item, idx) => {
                     const active = idx === activeIdx;

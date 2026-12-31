@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import {
   ACCENT_THEMES,
   AccentTheme,
+  FIRDOUS_FEATURE,
   FILM_FRAMES,
   FilmFrame,
   MEDIA_ASSETS,
@@ -17,11 +19,9 @@ import { HeroSection } from './components/HeroSection';
 import { MusicSection, PlaybackSource } from './components/MusicSection';
 import { MusicJourneySection } from './components/MusicJourneySection';
 import { FilmsStageSection } from './components/FilmsStageSection';
-import { WhoWeAreSection } from './components/WhoWeAreSection';
-import { PortfolioDeckSection } from './components/PortfolioDeckSection';
-import { SpotlightAwardsSection } from './components/SpotlightAwardsSection';
 import { FooterSection } from './components/FooterSection';
 import { FilmsProductionPage } from './pages/FilmsProductionPage';
+import { Reveal } from './components/KfPrimitives';
 import {
   DetailModal,
   DetailModalData,
@@ -434,31 +434,30 @@ export default function App() {
 
   const openShowreel = useCallback(() => {
     pauseAudio();
-    const showreel = FILM_FRAMES[1];
+    const leadClip = FILM_FRAMES[0];
     setVideoData({
-      kicker: `Showreel · ${showreel.timecode}`,
-      title: 'Kishore Film Productions — Official Showreel',
-      subtitle: showreel.subtitle,
-      synopsis: showreel.synopsis,
-      credits: showreel.credits,
-      image: showreel.image,
-      youtubeUrl: showreel.youtubeUrl,
-      slotCode: showreel.slotCode,
+      kicker: `Music Teaser · ${leadClip.timecode}`,
+      title: leadClip.title,
+      subtitle: leadClip.subtitle,
+      synopsis: leadClip.synopsis,
+      credits: leadClip.credits,
+      image: leadClip.image,
+      youtubeUrl: leadClip.youtubeUrl,
+      slotCode: leadClip.slotCode,
     });
   }, [pauseAudio]);
 
   const openFirdous = useCallback(() => {
     pauseAudio();
-    const firdous = FILM_FRAMES[0];
     setVideoData({
       kicker: 'Priority Feature · Kashmir',
-      title: firdous.title,
-      subtitle: firdous.subtitle,
-      synopsis: firdous.synopsis,
-      credits: firdous.credits,
-      image: firdous.image,
-      youtubeUrl: firdous.youtubeUrl,
-      slotCode: firdous.slotCode,
+      title: FIRDOUS_FEATURE.title,
+      subtitle: FIRDOUS_FEATURE.subtitle,
+      synopsis: FIRDOUS_FEATURE.synopsis,
+      credits: FIRDOUS_FEATURE.credits,
+      image: FIRDOUS_FEATURE.image,
+      youtubeUrl: FIRDOUS_FEATURE.youtubeUrl,
+      slotCode: FIRDOUS_FEATURE.slotCode,
     });
   }, [pauseAudio]);
 
@@ -502,8 +501,7 @@ export default function App() {
         title: tab.title,
         subtitle: tab.meta,
         synopsis: tab.description,
-        credits:
-          'Kishore Film Productions · Mumbai, India · Paste YouTube URL in kfpData.ts',
+        credits: 'Kishore Film Productions · Mumbai, India',
         image: tab.image,
         youtubeUrl: tab.youtubeUrl,
         slotCode: tab.slotCode,
@@ -519,9 +517,8 @@ export default function App() {
       body: card.fullDetail,
       image: card.image,
       meta: [
-        'Organisation: Kishore Film Productions',
-        'Established: December 2017 · Mumbai, India',
-        'Official archival citations available on request',
+        'Kishore Film Productions',
+        'Established December 2017 · Mumbai, India',
       ],
     });
   }, []);
@@ -570,13 +567,12 @@ export default function App() {
       {route === 'films-production' ? (
         <FilmsProductionPage
           onBackToMusic={() => navigateRoute('home')}
-          onWatchFirdous={openFirdous}
+          onWatchTab={handleWatchTab}
+          onOpenProfile={handleOpenCompanyProfile}
           onEnquire={openEnquiry}
           onSelectSpotlight={handleSelectSpotlight}
           onDownloadProfile={() =>
-            showToast(
-              'PDF Company Profile deck pending upload — request via Enquiry form.'
-            )
+            showToast('Company Profile deck available via Enquiry.')
           }
           onToast={showToast}
         />
@@ -620,25 +616,148 @@ export default function App() {
               onShareFrame={handleShareFrame}
             />
 
-            <WhoWeAreSection onOpenProfile={handleOpenCompanyProfile} />
+            {/* Section 04 · LABELS & BRIDGE (Strictly Music Stats + CTA to Films & Production) */}
+            <section
+              id="music-bridge"
+              className="relative py-16 sm:py-24 overflow-x-clip"
+              style={{
+                backgroundColor: 'var(--well)',
+                borderBottom: '1px solid var(--line)',
+              }}
+            >
+              <div className="kfp-edge">
+                <Reveal>
+                  <div
+                    className="rounded-[18px] p-7 sm:p-11 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center"
+                    style={{
+                      backgroundColor: '#1b1a18',
+                      border: '1px solid rgba(245, 237, 216, 0.14)',
+                      boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45)',
+                    }}
+                  >
+                    <div className="lg:col-span-7">
+                      <div className="flex items-center gap-3 mb-3">
+                        <span
+                          className="font-mono-tab text-xs font-bold tracking-[0.2em]"
+                          style={{ color: 'var(--acc)' }}
+                        >
+                          04
+                        </span>
+                        <span
+                          className="w-8 h-px"
+                          style={{ backgroundColor: 'var(--acc)' }}
+                          aria-hidden="true"
+                        />
+                        <span className="font-mono-tab text-[11px] font-semibold tracking-[0.2em] uppercase text-[var(--faint)]">
+                          Labels &amp; Stats
+                        </span>
+                      </div>
 
-            <PortfolioDeckSection
-              onWatchTab={handleWatchTab}
-              onEnquireTab={(subj) => openEnquiry(subj)}
-            />
+                      <h2 className="mb-6">
+                        <span className="block kfp-h-thin text-[clamp(1.9rem,3.6vw,3rem)]">
+                          Labels &amp;
+                        </span>
+                        <span className="block kfp-h-black text-[clamp(2.1rem,4vw,3.4rem)]">
+                          Bridge<span style={{ color: 'var(--acc)' }}>.</span>
+                        </span>
+                      </h2>
 
-            <SpotlightAwardsSection
-              onSelectCard={handleSelectSpotlight}
-              onDownloadProfile={() =>
-                showToast(
-                  'PDF Company Profile deck pending upload — request via Enquiry form.'
-                )
-              }
-              onStartEnquiry={() => openEnquiry('Company Profile & Collaboration')}
-            />
+                      <div className="grid grid-cols-3 gap-3 sm:gap-4 max-w-xl">
+                        <div
+                          className="rounded-xl p-4"
+                          style={{
+                            backgroundColor: '#121110',
+                            border: '1px solid rgba(245, 237, 216, 0.12)',
+                          }}
+                        >
+                          <div className="text-xl sm:text-2xl font-black text-[var(--cream)]">
+                            55+
+                          </div>
+                          <div className="font-mono-tab text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[var(--faint)] mt-1">
+                            Music Videos
+                          </div>
+                        </div>
+                        <div
+                          className="rounded-xl p-4"
+                          style={{
+                            backgroundColor: '#121110',
+                            border: '1px solid rgba(245, 237, 216, 0.12)',
+                          }}
+                        >
+                          <div className="text-xl sm:text-2xl font-black text-[var(--cream)]">
+                            13K
+                          </div>
+                          <div className="font-mono-tab text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[var(--faint)] mt-1">
+                            YT Subscribers
+                          </div>
+                        </div>
+                        <div
+                          className="rounded-xl p-4"
+                          style={{
+                            backgroundColor: '#121110',
+                            border: '1px solid rgba(245, 237, 216, 0.12)',
+                          }}
+                        >
+                          <div
+                            className="text-sm sm:text-lg font-black leading-tight"
+                            style={{ color: 'var(--acc)' }}
+                          >
+                            Zee Music
+                          </div>
+                          <div className="font-mono-tab text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[var(--faint)] mt-1">
+                            Label Collab
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-5">
+                      <button
+                        type="button"
+                        onClick={() => navigateRoute('films-production')}
+                        className="group w-full text-left rounded-[16px] p-6 sm:p-8 flex flex-col justify-between gap-6 transition-transform duration-200 hover:-translate-y-1 cursor-pointer"
+                        style={{
+                          backgroundColor: '#121110',
+                          border: '1px solid color-mix(in srgb, var(--acc) 50%, rgba(245,237,216,0.16))',
+                        }}
+                      >
+                        <div>
+                          <div
+                            className="font-mono-tab text-[10px] font-bold tracking-[0.2em] uppercase mb-2"
+                            style={{ color: 'var(--acc)' }}
+                          >
+                            Dedicated Cinema Studio
+                          </div>
+                          <div className="text-xl sm:text-2xl font-black text-[var(--cream)] tracking-tight leading-snug mb-2">
+                            Explore Films &amp; Production
+                          </div>
+                          <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
+                            Interactive clapperboard, FIRDOUS, OTT originals,
+                            commercials, founders, services &amp; honours.
+                          </p>
+                        </div>
+
+                        <span
+                          className="inline-flex items-center gap-2 font-mono-tab text-xs font-bold tracking-[0.16em] uppercase"
+                          style={{ color: 'var(--acc)' }}
+                        >
+                          Open Films &amp; Production
+                          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </Reveal>
+              </div>
+            </section>
           </main>
 
-          <FooterSection onOpenEnquiry={openEnquiry} onToast={showToast} />
+          <FooterSection
+            mode="music"
+            onOpenEnquiry={openEnquiry}
+            onSwitchRoute={navigateRoute}
+            onToast={showToast}
+          />
         </>
       )}
 

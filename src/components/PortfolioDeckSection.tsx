@@ -6,11 +6,13 @@ import { MediaSlot, Reveal, TiltCard } from './KfPrimitives';
 interface PortfolioDeckSectionProps {
   onWatchTab: (tab: PortfolioTab) => void;
   onEnquireTab: (subject: string) => void;
+  sectionNum?: string;
 }
 
 export function PortfolioDeckSection({
   onWatchTab,
   onEnquireTab,
+  sectionNum = '01',
 }: PortfolioDeckSectionProps) {
   const [activeIdx, setActiveIdx] = useState(0);
   const tab = PORTFOLIO_TABS[activeIdx];
@@ -34,7 +36,7 @@ export function PortfolioDeckSection({
                 className="font-mono-tab text-xs font-bold tracking-[0.2em]"
                 style={{ color: 'var(--acc)' }}
               >
-                05
+                {sectionNum}
               </span>
               <span
                 className="w-8 h-px"
@@ -42,22 +44,22 @@ export function PortfolioDeckSection({
                 aria-hidden="true"
               />
               <span className="font-mono-tab text-[11px] font-semibold tracking-[0.2em] uppercase text-[var(--faint)]">
-                Beyond Music · Full-Spectrum Craft
+                Featured Cinema · Film, TV, Ads &amp; OTT
               </span>
             </div>
             <h2>
               <span className="block kfp-h-thin text-[clamp(2.1rem,4.4vw,3.8rem)]">
-                Films &amp;
+                Featured
               </span>
               <span className="block kfp-h-black text-[clamp(2.35rem,5vw,4.35rem)]">
-                Craft<span style={{ color: 'var(--acc)' }}>.</span>
+                Cinema<span style={{ color: 'var(--acc)' }}>.</span>
               </span>
             </h2>
           </div>
 
           <p className="text-sm sm:text-base text-[var(--muted)] max-w-[46ch] leading-relaxed">
-            From our Kashmir feature film and mythological television to 200+
-            commercial shoots and all 17 end-to-end production services.
+            From our Kashmir feature film FIRDOUS and mythological television to
+            200+ commercial campaigns and OTT originals.
           </p>
         </Reveal>
 

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Film } from 'lucide-react';
 import { MEDIA_ASSETS } from '../data/kfpData';
 
 /* =========================================================
@@ -65,18 +64,14 @@ export function KfCrownMark({ className = '' }: { className?: string }) {
 }
 
 /* =========================================================
-   Reusable Dark Obsidian Studio Media Slot
-   Renders crisp object-cover image or intentional studio frame
-   placeholder (never a broken image icon).
+   Silent Luxury Matte Obsidian Media Frame
    ========================================================= */
 export function MediaSlot({
   src,
   alt,
-  slotCode,
   className = '',
   imgClassName = '',
   filter,
-  fallbackTitle,
 }: {
   src?: string;
   alt: string;
@@ -109,42 +104,13 @@ export function MediaSlot({
         />
       ) : (
         <div
-          className="relative w-full h-full flex flex-col items-center justify-center p-5 text-center text-[#f5edd8]"
+          aria-hidden="true"
+          className="w-full h-full"
           style={{
-            backgroundColor: '#141312',
-            backgroundImage:
-              'linear-gradient(rgba(245,237,216,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(245,237,216,0.04) 1px, transparent 1px)',
-            backgroundSize: '28px 28px',
+            background: 'linear-gradient(155deg, #181614 0%, #100f0e 100%)',
+            boxShadow: 'inset 0 0 0 1px rgba(245, 237, 216, 0.08)',
           }}
-        >
-          {/* Fine Corner Crosshairs */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-3 left-3 w-3.5 h-3.5 border-t border-l border-[#f5edd8]/28"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 border-t border-r border-[#f5edd8]/28"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 left-3 w-3.5 h-3.5 border-b border-l border-[#f5edd8]/28"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 right-3 w-3.5 h-3.5 border-b border-r border-[#f5edd8]/28"
-          />
-
-          <Film className="w-6 h-6 mb-2.5 text-[var(--acc)] opacity-75" />
-          <span className="font-mono-tab text-[10px] font-bold tracking-[0.2em] uppercase text-[#f5edd8]/80">
-            {slotCode || 'MEDIA SLOT'}
-          </span>
-          {(fallbackTitle || alt) && (
-            <span className="text-[11px] text-[#8f887a] mt-1 max-w-[26ch] line-clamp-2">
-              {fallbackTitle || alt}
-            </span>
-          )}
-        </div>
+        />
       )}
     </div>
   );

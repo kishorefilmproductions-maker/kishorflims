@@ -5,10 +5,8 @@ import {
   ExternalLink,
   Pause,
   Play,
-  Upload,
   Volume2,
   VolumeX,
-  X,
 } from 'lucide-react';
 import {
   getYouTubeEmbedUrl,
@@ -37,8 +35,8 @@ interface MusicSectionProps {
   onVolumeChange: (val: number) => void;
   onToggleMute: () => void;
   onSeek: (sec: number) => void;
-  onUploadLocalMp3: (file: File) => void;
-  onClearLocalMp3: () => void;
+  onUploadLocalMp3?: (file: File) => void;
+  onClearLocalMp3?: () => void;
   onOpenYouTube: (track: MusicTrack) => void;
   onBookMusicVideo: () => void;
   onToast: (msg: string) => void;
@@ -54,12 +52,9 @@ export function MusicSection({
   volume,
   muted,
   playbackSource,
-  localMp3Name,
   onVolumeChange,
   onToggleMute,
   onSeek,
-  onUploadLocalMp3,
-  onClearLocalMp3,
   onOpenYouTube,
   onBookMusicVideo,
   onToast,
@@ -79,21 +74,12 @@ export function MusicSection({
   const hasYouTube = Boolean(getYouTubeEmbedUrl(track.youtubeUrl));
   const hasYouTubeMusic = Boolean(track.youtubeMusicUrl && track.youtubeMusicUrl.trim());
   const hasSpotify = Boolean(track.spotifyUrl && track.spotifyUrl.trim());
-  const hasConfiguredMp3 = Boolean(track.audioUrl && track.audioUrl.trim());
 
   const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     if (!rect.width || durationSec <= 0) return;
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     onSeek(ratio * durationSec);
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      onUploadLocalMp3(file);
-    }
-    e.target.value = '';
   };
 
   const handlePrev = () => {
@@ -204,7 +190,7 @@ export function MusicSection({
                 aria-hidden="true"
               />
               <span className="font-mono-tab text-[11px] font-semibold tracking-[0.2em] uppercase text-[var(--faint)]">
-                Official Channel · @kishorefilmproductions · Continuous Auto-Play
+                @kishorefilmproductions
               </span>
             </div>
             <h2>
@@ -217,10 +203,9 @@ export function MusicSection({
             </h2>
           </div>
 
-          <p className="text-sm sm:text-base text-[var(--muted)] max-w-[46ch] leading-relaxed">
-            Tap any of the 7 verified releases from the official Kishore Film
-            Productions YouTube channel to play immediately—when one finishes,
-            the next song rolls automatically.
+          <p className="text-sm sm:text-base text-[var(--muted)] max-w-[44ch] leading-relaxed">
+            Seven official releases playing continuously from the Kishore Film
+            Productions YouTube catalogue.
           </p>
         </Reveal>
 
@@ -301,10 +286,8 @@ export function MusicSection({
                   style={{ color: 'var(--acc)' }}
                 >
                   {playbackSource === 'youtube'
-                    ? `YouTube Playlist · ${isPlaying ? 'Playing' : 'Ready'}`
-                    : playbackSource === 'mp3' && (localMp3Name || hasConfiguredMp3)
-                      ? `MP3 Audio · ${isPlaying ? 'Playing' : 'Ready'}`
-                      : `Preview Synth · ${isPlaying ? 'Active' : 'Standby'}`}
+                    ? `YouTube · ${isPlaying ? 'Playing' : 'Ready'}`
+                    : `Studio Audio · ${isPlaying ? 'Playing' : 'Ready'}`}
                 </span>
                 <span className="font-mono-tab text-xs text-[var(--faint)]">
                   {formatTimeSec(elapsedSec)} / {formatTimeSec(durationSec)}
@@ -357,27 +340,6 @@ export function MusicSection({
                     Spotify
                     <ExternalLink className="w-3 h-3 text-[var(--acc)]" />
                   </a>
-                )}
-                {localMp3Name && (
-                  <span
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono-tab text-[10px] font-semibold max-w-full text-[var(--cream)]"
-                    style={{
-                      backgroundColor: 'var(--acc-soft)',
-                      border: '1px solid var(--acc-ring)',
-                    }}
-                  >
-                    <span className="truncate max-w-[180px]">
-                      Local: {localMp3Name}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={onClearLocalMp3}
-                      aria-label="Remove local MP3"
-                      className="hover:text-[var(--acc)] cursor-pointer shrink-0"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </span>
                 )}
               </div>
             </div>
@@ -473,11 +435,7 @@ export function MusicSection({
                     <div className="font-mono-tab text-[10px] tracking-[0.1em] uppercase text-[var(--faint)]">
                       {cueTrack
                         ? `Click to play ${cueTrack.code} · ${cueTrack.artist}`
-                        : playbackSource === 'youtube'
-                          ? `${formatTimeSec(elapsedSec)} / ${formatTimeSec(durationSec)} · ${track.meta} · Auto-Next On`
-                          : playbackSource === 'mp3' && (localMp3Name || hasConfiguredMp3)
-                            ? `${formatTimeSec(elapsedSec)} / ${formatTimeSec(durationSec)} · ${localMp3Name ? 'Local MP3 Loaded' : 'Streaming MP3'}`
-                            : 'Preview Synth Fallback · YouTube unavailable'}
+                        : `${formatTimeSec(elapsedSec)} / ${formatTimeSec(durationSec)} · ${track.meta}`}
                     </div>
                   </div>
 
@@ -558,23 +516,6 @@ export function MusicSection({
                       {formatTimeSec(durationSec)}
                     </span>
                   </div>
-
-                  <label
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono-tab text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--cream)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-                    style={{
-                      backgroundColor: 'var(--well)',
-                      border: '1px solid var(--line-2)',
-                    }}
-                  >
-                    <Upload className="w-3 h-3 text-[var(--acc)]" />
-                    + Test Local MP3
-                    <input
-                      type="file"
-                      accept="audio/*"
-                      onChange={handleFileChange}
-                      className="sr-only"
-                    />
-                  </label>
                 </div>
               </div>
 
@@ -666,7 +607,7 @@ export function MusicSection({
                     <p className="text-xs leading-relaxed text-[var(--muted)]">
                       {activeCraft
                         ? activeCraft.note
-                        : 'Tap any B1–B5 capability above to preview what our Mumbai music unit handles—without interrupting your playing track.'}
+                        : 'Select any craft discipline above to view production scope.'}
                     </p>
                   </div>
                 </div>
@@ -681,9 +622,6 @@ export function MusicSection({
           delay={120}
         >
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono-tab text-[10px] font-bold tracking-[0.18em] uppercase text-[var(--faint)] mr-1">
-              Release Ecosystem:
-            </span>
             {SEEN_ON_PLATFORMS.map((p) => (
               <button
                 key={p.name}

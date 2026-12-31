@@ -23,15 +23,15 @@ const LISTEN_ON_LINKS = [
   },
   {
     name: 'Netflix',
-    note: 'Streaming ecosystem · Official link coming soon',
+    note: 'Streaming platform catalogue',
   },
   {
     name: 'Prime Video',
-    note: 'Streaming ecosystem · Official link coming soon',
+    note: 'Streaming platform catalogue',
   },
   {
     name: 'ZEE5',
-    note: 'Streaming ecosystem · Official link coming soon',
+    note: 'Streaming platform catalogue',
   },
 ];
 
@@ -173,8 +173,8 @@ export function HeroSection({
 
           {/* Lead Copy */}
           <p className="hero__lead hero-enter hero-enter--4">
-            Honouring Legacy. Creating Cinema. Inspiring Generations. 7+ top
-            YouTube releases, 55+ music videos &amp; 200+ ad shoots.
+            Original releases, 55+ music videos &amp; label collaborations from
+            Mumbai.
           </p>
 
           {/* Primary Action Pills */}
@@ -214,19 +214,11 @@ export function HeroSection({
           </div>
         </div>
 
-        {/* Bottom Strip STRICTLY Inside Left 61.25% Cover Panel */}
+        {/* Bottom Strip STRICTLY Inside Left 61.25% Cover Panel (Music Focus) */}
         <div className="hero__strip hero-enter hero-enter--6">
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between gap-x-5 gap-y-3 text-[#f5edd8]">
-            <div className="col-span-2 sm:col-span-1 flex sm:flex-col items-baseline sm:items-start gap-2 sm:gap-0 pb-2 sm:pb-0 border-b sm:border-b-0 border-[#f5edd8]/12">
-              <span className="font-mono-tab text-[9.5px] tracking-[0.18em] uppercase text-[#8f887a]">
-                Founded
-              </span>
-              <span className="text-[11px] font-bold tracking-[0.1em] uppercase sm:mt-0.5">
-                Dec 2017
-              </span>
-            </div>
             <div className="flex flex-col">
-              <span className="font-mono-tab text-[9.5px] tracking-[0.18em] uppercase text-[#8f887a]">
+              <span className="font-mono-tab text-[9.5px] tracking-[0.18em] uppercase text-[var(--faint)]">
                 55+
               </span>
               <span className="text-[11px] font-bold tracking-[0.1em] uppercase mt-0.5">
@@ -234,27 +226,35 @@ export function HeroSection({
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="font-mono-tab text-[9.5px] tracking-[0.18em] uppercase text-[#8f887a]">
-                200+
-              </span>
-              <span className="text-[11px] font-bold tracking-[0.1em] uppercase mt-0.5">
-                Ad Shoots
-              </span>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-mono-tab text-[9.5px] tracking-[0.18em] uppercase text-[#8f887a]">
+              <span className="font-mono-tab text-[9.5px] tracking-[0.18em] uppercase text-[var(--faint)]">
                 1.1M+
               </span>
               <span className="text-[11px] font-bold tracking-[0.1em] uppercase mt-0.5">
                 Top Song
               </span>
             </div>
+            <div className="flex flex-col">
+              <span className="font-mono-tab text-[9.5px] tracking-[0.18em] uppercase text-[var(--faint)]">
+                13K
+              </span>
+              <span className="text-[11px] font-bold tracking-[0.1em] uppercase mt-0.5">
+                Subscribers
+              </span>
+            </div>
+            <div className="flex flex-col">
+              <span className="font-mono-tab text-[9.5px] tracking-[0.18em] uppercase text-[var(--faint)]">
+                Label
+              </span>
+              <span className="text-[11px] font-bold tracking-[0.1em] uppercase mt-0.5">
+                Zee Music
+              </span>
+            </div>
             <button
               type="button"
-              onClick={() => scrollTo('#portfolio')}
-              className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.16em] uppercase text-[#f5edd8] hover:text-[var(--acc)] transition-colors cursor-pointer sm:ml-auto justify-self-start self-end sm:self-auto whitespace-nowrap"
+              onClick={() => scrollTo('#music')}
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.16em] uppercase text-[#f5edd8] hover:text-[var(--acc)] transition-colors cursor-pointer sm:ml-auto justify-self-start self-end sm:self-auto whitespace-nowrap col-span-2 sm:col-span-1 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#f5edd8]/14"
             >
-              All Work
+              Top Songs
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
