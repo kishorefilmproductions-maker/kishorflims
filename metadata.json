@@ -1,0 +1,6 @@
+{
+  "name": "Kishore Film Productions",
+  "description": "Independent Mumbai-based entertainment and film production house established in December 2017 by Karishma Kishore and Akshat Joshi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
