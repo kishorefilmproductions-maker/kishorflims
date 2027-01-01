@@ -22,6 +22,7 @@ import { FilmsStageSection } from './components/FilmsStageSection';
 import { FooterSection } from './components/FooterSection';
 import { FilmsProductionPage } from './pages/FilmsProductionPage';
 import { AboutPage } from './pages/AboutPage';
+import { AwardsGalleryPage } from './pages/AwardsGalleryPage';
 import { ContactPage } from './pages/ContactPage';
 import { Reveal } from './components/KfPrimitives';
 import {
@@ -49,13 +50,14 @@ export default function App() {
     return 'terracotta';
   });
 
-  type AppRoute = 'home' | 'films-production' | 'about' | 'contact';
+  type AppRoute = 'home' | 'films-production' | 'about' | 'awards-gallery' | 'contact';
 
   const resolveHashRoute = (): AppRoute => {
     if (typeof window === 'undefined') return 'home';
     const hash = window.location.hash;
     if (hash.startsWith('#/films-production')) return 'films-production';
     if (hash.startsWith('#/about')) return 'about';
+    if (hash.startsWith('#/awards-gallery')) return 'awards-gallery';
     if (hash.startsWith('#/contact')) return 'contact';
     return 'home';
   };
@@ -63,7 +65,7 @@ export default function App() {
   const [route, setRoute] = useState<AppRoute>(resolveHashRoute);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Sync hash changes (#/ <-> #/films-production <-> #/about <-> #/contact)
+  // Sync hash changes (#/ <-> #/films-production <-> #/about <-> #/awards-gallery <-> #/contact)
   useEffect(() => {
     const syncHash = () => {
       setRoute(resolveHashRoute());
@@ -78,9 +80,11 @@ export default function App() {
         ? '#/films-production'
         : next === 'about'
           ? '#/about'
-          : next === 'contact'
-            ? '#/contact'
-            : '#/';
+          : next === 'awards-gallery'
+            ? '#/awards-gallery'
+            : next === 'contact'
+              ? '#/contact'
+              : '#/';
     if (window.location.hash !== targetHash) {
       window.location.hash = targetHash;
     }
@@ -595,6 +599,12 @@ export default function App() {
           onOpenProfile={handleOpenCompanyProfile}
           onToast={showToast}
         />
+      ) : route === 'awards-gallery' ? (
+        <AwardsGalleryPage
+          onNavigateRoute={navigateRoute}
+          onOpenEnquiry={openEnquiry}
+          onToast={showToast}
+        />
       ) : route === 'contact' ? (
         <ContactPage
           onNavigateRoute={navigateRoute}
@@ -758,7 +768,7 @@ export default function App() {
                           </div>
                           <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
                             Interactive clapperboard, FIRDOUS, OTT originals,
-                            commercials, founders, services &amp; honours.
+                            commercials &amp; 17 production services.
                           </p>
                         </div>
 

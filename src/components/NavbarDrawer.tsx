@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
+import { ArrowRight, Pause, Play } from 'lucide-react';
 import {
   ACCENT_THEMES,
   AccentTheme,
@@ -9,13 +9,7 @@ import {
 import { KfCrownMark } from './KfPrimitives';
 import { VinylDisc } from './VinylDisc';
 
-type AppRoute = 'home' | 'films-production' | 'about' | 'contact';
-
-interface SubMenuItem {
-  label: string;
-  href: string;
-  actionText?: string;
-}
+type AppRoute = 'home' | 'films-production' | 'about' | 'awards-gallery' | 'contact';
 
 interface DrawerNavItem {
   num: string;
@@ -25,8 +19,6 @@ interface DrawerNavItem {
   href: string;
   desc: string;
   routeTarget?: AppRoute;
-  subTitle?: string;
-  subItems?: SubMenuItem[];
 }
 
 const PRIMARY_NAV_ITEMS: DrawerNavItem[] = [
@@ -47,13 +39,6 @@ const PRIMARY_NAV_ITEMS: DrawerNavItem[] = [
     href: '#music',
     desc: 'Top songs, 8-release music journey & 35mm teaser stage.',
     routeTarget: 'home',
-    subTitle: 'Music Sections',
-    subItems: [
-      { label: 'Top Songs', href: '#music' },
-      { label: 'Music Journey', href: '#music-journey' },
-      { label: 'Music Teasers', href: '#films' },
-      { label: 'Labels & Stats', href: '#music-bridge' },
-    ],
   },
   {
     num: '03',
@@ -63,14 +48,6 @@ const PRIMARY_NAV_ITEMS: DrawerNavItem[] = [
     href: '#films-top',
     desc: 'Interactive clapperboard, FIRDOUS, 200+ commercials & 17 services.',
     routeTarget: 'films-production',
-    subTitle: 'Films & Production',
-    subItems: [
-      { label: 'Clapperboard Hero', href: '#films-top' },
-      { label: 'Featured Cinema', href: '#portfolio' },
-      { label: 'Studio & Founders', href: '#about' },
-      { label: 'All 17 Services', href: '#production-services' },
-      { label: 'Awards & Spotlight', href: '#spotlight' },
-    ],
   },
   {
     num: '04',
@@ -78,76 +55,26 @@ const PRIMARY_NAV_ITEMS: DrawerNavItem[] = [
     label: 'About',
     tag: 'STUDIO',
     href: '#about-top',
-    desc: 'Legacy pillars, timeline, leadership, numbers & honours.',
+    desc: 'Legacy pillars, timeline, leadership & studio numbers.',
     routeTarget: 'about',
-    subTitle: 'About Us',
-    subItems: [
-      { label: 'Pillars', href: '#pillars' },
-      { label: 'Timeline', href: '#story' },
-      { label: 'Leadership', href: '#leadership' },
-      { label: 'In Numbers', href: '#numbers' },
-      { label: 'Honours', href: '#honours' },
-      { label: 'Connect', href: '#connect' },
-    ],
   },
   {
     num: '05',
+    sectionId: 'awards-top',
+    label: 'Awards',
+    tag: 'GALLERY',
+    href: '#awards-top',
+    desc: 'Honours spotlight, reel wall, year shelf & flip cards.',
+    routeTarget: 'awards-gallery',
+  },
+  {
+    num: '06',
     sectionId: 'contact',
     label: 'Contact',
     tag: 'ENQUIRE',
     href: '#contact-top',
     desc: 'Film, music, brand, investor, talent & press enquiries.',
     routeTarget: 'contact',
-    subTitle: 'Contact Desk',
-    subItems: [
-      { label: 'Routing', href: '#who' },
-      { label: 'Write To Us', href: '#write' },
-      { label: 'Find Us', href: '#find' },
-      { label: 'Follow Along', href: '#follow' },
-    ],
-  },
-];
-
-const CONTACT_NAV_ITEMS: DrawerNavItem[] = [
-  {
-    num: '01',
-    sectionId: 'who',
-    label: 'Routing',
-    tag: '6 DESKS',
-    href: '#who',
-    desc: 'Pick Film, Music, Brands, Investors, Talent, or Press.',
-  },
-  {
-    num: '02',
-    sectionId: 'write',
-    label: 'Write To Us',
-    tag: 'ENQUIRY',
-    href: '#write',
-    desc: 'Two-way synced brief form with instant confirmation receipt.',
-  },
-  {
-    num: '03',
-    sectionId: 'find',
-    label: 'Find Us',
-    tag: 'MUMBAI',
-    href: '#find',
-    desc: 'Mumbai headquarters & pan-India production units.',
-  },
-  {
-    num: '04',
-    sectionId: 'follow',
-    label: 'Follow Along',
-    tag: 'SOCIALS',
-    href: '#follow',
-    desc: 'YouTube, Instagram, Facebook, LinkedIn & studio updates.',
-  },
-  {
-    num: '05',
-    sectionId: 'contact',
-    label: 'Footer',
-    tag: 'STUDIO',
-    href: '#contact',
-    desc: 'Navigation shortcuts, platforms & Mumbai desk.',
   },
 ];
 
@@ -155,10 +82,11 @@ const ROUTE_SPY_SECTIONS: Record<AppRoute, string[]> = {
   home: ['top', 'music', 'music-journey', 'films', 'music-bridge', 'contact'],
   'films-production': [
     'films-top',
-    'portfolio',
-    'about',
-    'production-services',
-    'spotlight',
+    'featured',
+    'all-videos',
+    'desk',
+    'pipeline',
+    'channel',
     'contact',
   ],
   about: [
@@ -169,6 +97,14 @@ const ROUTE_SPY_SECTIONS: Record<AppRoute, string[]> = {
     'numbers',
     'honours',
     'connect',
+    'contact',
+  ],
+  'awards-gallery': [
+    'awards-top',
+    'featured',
+    'wall',
+    'years',
+    'honours',
     'contact',
   ],
   contact: ['contact-top', 'who', 'write', 'find', 'follow', 'contact'],
@@ -215,34 +151,11 @@ export function NavbarDrawer({
 }: NavbarDrawerProps) {
   const [scrolled, setScrolled] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState<string>('top');
-  const [openSubId, setOpenSubId] = useState<string | null>(null);
-  const [flyoutTop, setFlyoutTop] = useState<number>(160);
-  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 900 : true
-  );
 
   const burgerRef = useRef<HTMLButtonElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const rowRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const flyoutTimerRef = useRef<number | null>(null);
   const scrollTimerRef = useRef<number | null>(null);
   const wasOpenRef = useRef(false);
-
-  const clearFlyoutTimer = useCallback(() => {
-    if (flyoutTimerRef.current !== null) {
-      window.clearTimeout(flyoutTimerRef.current);
-      flyoutTimerRef.current = null;
-    }
-  }, []);
-
-  // Track viewport breakpoint for fly-out (>= 900px) vs inline accordion (< 900px)
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 900px)');
-    const sync = () => setIsDesktop(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
 
   // Floating header background on scroll
   useEffect(() => {
@@ -259,11 +172,12 @@ export function NavbarDrawer({
         ? 'films-top'
         : route === 'about'
           ? 'about-top'
-          : route === 'contact'
-            ? 'who'
-            : 'top'
+          : route === 'awards-gallery'
+            ? 'featured'
+            : route === 'contact'
+              ? 'who'
+              : 'top'
     );
-    setOpenSubId(null);
   }, [route]);
 
   // Active scroll section spy so ● YOU ARE HERE stays live for the active page
@@ -314,55 +228,21 @@ export function NavbarDrawer({
       };
     } else {
       document.body.style.overflow = '';
-      setOpenSubId(null);
-      clearFlyoutTimer();
       if (wasOpenRef.current) {
         wasOpenRef.current = false;
         burgerRef.current?.focus();
       }
     }
-  }, [isOpen, onClose, clearFlyoutTimer]);
+  }, [isOpen, onClose]);
 
   useEffect(
     () => () => {
-      clearFlyoutTimer();
       if (scrollTimerRef.current !== null) {
         window.clearTimeout(scrollTimerRef.current);
       }
     },
-    [clearFlyoutTimer]
+    []
   );
-
-  const computeFlyoutTop = useCallback((num: string, subCount: number) => {
-    const rowEl = rowRefs.current[num];
-    if (!rowEl) return;
-    const rect = rowEl.getBoundingClientRect();
-    const estHeight = 76 + subCount * 54;
-    const clamped = Math.max(
-      18,
-      Math.min(window.innerHeight - estHeight - 18, rect.top - 12)
-    );
-    setFlyoutTop(clamped);
-  }, []);
-
-  const handleRowEnter = (item: DrawerNavItem) => {
-    if (!isDesktop) return;
-    clearFlyoutTimer();
-    if (item.subItems?.length) {
-      computeFlyoutTop(item.num, item.subItems.length);
-      setOpenSubId(item.num);
-    } else {
-      setOpenSubId(null);
-    }
-  };
-
-  const handleScheduleCloseFlyout = () => {
-    if (!isDesktop) return;
-    clearFlyoutTimer();
-    flyoutTimerRef.current = window.setTimeout(() => {
-      setOpenSubId(null);
-    }, 180);
-  };
 
   const scrollToHref = useCallback((href: string, actionText?: string) => {
     const target = document.querySelector(href);
@@ -396,6 +276,7 @@ export function NavbarDrawer({
         item.href === '#top' ||
         item.href === '#films-top' ||
         item.href === '#about-top' ||
+        item.href === '#awards-top' ||
         item.href === '#contact-top';
       if (!isPageTop) {
         scrollTimerRef.current = window.setTimeout(() => {
@@ -409,14 +290,7 @@ export function NavbarDrawer({
     scrollToHref(item.href, actionText);
   };
 
-  const displayNavItems =
-    route === 'contact' ? CONTACT_NAV_ITEMS : PRIMARY_NAV_ITEMS;
-
-  const activeFlyoutItem =
-    isDesktop && openSubId
-      ? displayNavItems.find((i) => i.num === openSubId && i.subItems?.length) ??
-        null
-      : null;
+  const displayNavItems = PRIMARY_NAV_ITEMS;
 
   return (
     <>
@@ -481,41 +355,6 @@ export function NavbarDrawer({
         className={`menu-overlay ${isOpen ? 'is-open' : ''}`}
       />
 
-      {/* Desktop Solid Accent Fly-Out Sub-Menu Flush Left of Drawer (>= 900px) */}
-      {isOpen && activeFlyoutItem && activeFlyoutItem.subItems && (
-        <div
-          className="menu-flyout"
-          style={{ top: `${flyoutTop}px` }}
-          onMouseEnter={clearFlyoutTimer}
-          onMouseLeave={handleScheduleCloseFlyout}
-          role="menu"
-          aria-label={activeFlyoutItem.subTitle || activeFlyoutItem.label}
-        >
-          <div className="menu-flyout__head">
-            {activeFlyoutItem.subTitle || activeFlyoutItem.label}
-          </div>
-          <div className="menu-flyout__list">
-            {activeFlyoutItem.subItems.map((sub) => (
-              <button
-                key={sub.label}
-                type="button"
-                role="menuitem"
-                onClick={() =>
-                  handleNavigate(
-                    { ...activeFlyoutItem, href: sub.href },
-                    sub.actionText
-                  )
-                }
-                className="menu-flyout__link"
-              >
-                <span>{sub.label}</span>
-                <ArrowRight className="w-4 h-4 shrink-0" />
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Slide-Out Drawer Panel (#site-menu) */}
       <aside
         id="site-menu"
@@ -567,97 +406,29 @@ export function NavbarDrawer({
           </button>
         </div>
 
-        {/* Clean 4-Pill Page Switcher (2×2 on narrow screens) */}
-        {onNavigateRoute && (
-          <div className="menu__page-switch" role="tablist" aria-label="Switch studio page">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={route === 'home'}
-              onClick={() => {
-                onClose();
-                onNavigateRoute('home');
-              }}
-              className={`menu__page-tab ${route === 'home' ? 'is-active' : ''}`}
-            >
-              MUSIC
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={route === 'films-production'}
-              onClick={() => {
-                onClose();
-                onNavigateRoute('films-production');
-              }}
-              className={`menu__page-tab ${route === 'films-production' ? 'is-active' : ''}`}
-            >
-              FILMS
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={route === 'about'}
-              onClick={() => {
-                onClose();
-                onNavigateRoute('about');
-              }}
-              className={`menu__page-tab ${route === 'about' ? 'is-active' : ''}`}
-            >
-              ABOUT
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={route === 'contact'}
-              onClick={() => {
-                onClose();
-                onNavigateRoute('contact');
-              }}
-              className={`menu__page-tab ${route === 'contact' ? 'is-active' : ''}`}
-            >
-              CONTACT
-            </button>
-          </div>
-        )}
-
-        {/* Numbered Navigation Links */}
-        <nav
-          aria-label={route === 'contact' ? 'Contact sections' : 'Studio pages'}
-          className="menu__nav"
-        >
+        {/* Numbered Navigation Links — tap any row to open that page directly */}
+        <nav aria-label="Studio pages" className="menu__nav">
           {displayNavItems.map((item, idx) => {
-            const isContactPage = route === 'contact';
             const isOnMusicSection =
               route === 'home' &&
               ['music', 'music-journey', 'films', 'music-bridge'].includes(
                 activeSectionId
               );
-            const isHere = isContactPage
-              ? activeSectionId === item.sectionId ||
-                (item.sectionId === 'who' && activeSectionId === 'contact-top')
-              : item.num === '05'
-                ? activeSectionId === 'contact'
-                : activeSectionId !== 'contact' &&
-                  ((item.num === '01' && route === 'home' && !isOnMusicSection) ||
-                    (item.num === '02' && isOnMusicSection) ||
-                    (item.num === '03' && route === 'films-production') ||
-                    (item.num === '04' && route === 'about'));
-            const hasSub = Boolean(item.subItems?.length);
-            const isSubOpen = isDesktop && openSubId === item.num;
-
+            const isHere =
+              (item.num === '06' && (route === 'contact' || activeSectionId === 'contact')) ||
+              (activeSectionId !== 'contact' &&
+                ((item.num === '01' && route === 'home' && !isOnMusicSection) ||
+                  (item.num === '02' && isOnMusicSection) ||
+                  (item.num === '03' && route === 'films-production') ||
+                  (item.num === '04' && route === 'about') ||
+                  (item.num === '05' && route === 'awards-gallery')));
             return (
               <div
                 key={`${route}-${item.num}`}
-                ref={(el) => {
-                  rowRefs.current[item.num] = el;
-                }}
                 className={`menu__item ${isOpen ? 'is-in' : ''} ${
                   isHere ? 'is-here' : ''
-                } ${isSubOpen ? 'is-expanded' : ''}`}
+                }`}
                 style={{ transitionDelay: isOpen ? `${0.2 + idx * 0.04}s` : '0s' }}
-                onMouseEnter={() => handleRowEnter(item)}
-                onMouseLeave={handleScheduleCloseFlyout}
               >
                 <div className="menu__row-inner">
                   <button
@@ -674,12 +445,6 @@ export function NavbarDrawer({
                         </span>
                       ) : (
                         <span>{item.tag}</span>
-                      )}
-                      {isDesktop && hasSub && (
-                        <ArrowLeft
-                          className={`menu__arrow ${isSubOpen ? 'is-open' : ''}`}
-                          aria-hidden="true"
-                        />
                       )}
                     </span>
                   </button>

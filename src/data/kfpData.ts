@@ -91,6 +91,66 @@ export const MEDIA_ASSETS = {
     locations: '/src/assets/images/hero_kashmir_twilight_1798663189699.jpg',
     promotions: '/src/assets/images/music_sleeve_romantic_1798663190798.jpg',
   },
+
+  // Awards & Gallery Page · Empty-ready image slots (drop local paths or HTTPS URLs anytime)
+  // Empty strings render silent matte obsidian <MediaSlot /> frames with zero text clutter.
+  gallery: {
+    // Section 01 · Featured Honours Spotlight (21:9)
+    spotlight01: '', // Dadasaheb Phalke Award — Best Producer (2022 & 2023)
+    spotlight02: '', // Dadasaheb Phalke Award — Best Production House (2022 & 2023)
+    spotlight03: '', // LOT Award 2025 — Best Production Company
+    spotlight04: '', // Indian Excellence Award (2023)
+    spotlight05: '', // Mid-Day Award — Youngest Producer Recognition
+
+    // Section 02 · The Wall Reel (12 archive slots: 5 Awards, 3 On Set, 2 Celebrity, 2 Press)
+    award01: '',
+    award02: '',
+    award03: '',
+    award04: '',
+    award05: '',
+    onSet01: '',
+    onSet02: '',
+    onSet03: '',
+    celebrity01: '',
+    celebrity02: '',
+    press01: '',
+    press02: '',
+
+    // Section 03 · By Year Polaroid Prints (empty-ready)
+    year2017a: '',
+    year2017b: '',
+    year2017c: '',
+    year2019a: '',
+    year2019b: '',
+    year2019c: '',
+    year2021a: '',
+    year2021b: '',
+    year2021c: '',
+    year2022a: '',
+    year2022b: '',
+    year2022c: '',
+    year2023a: '',
+    year2023b: '',
+    year2023c: '',
+    year2025a: '',
+    year2025b: '',
+    year2025c: '',
+    year2026a: '',
+    year2026b: '',
+    year2026c: '',
+
+    // Section 04 · 3D Flip Polaroid Honours Fronts
+    polaroid01: '',
+    polaroid02: '',
+    polaroid03: '',
+    polaroid04: '',
+
+    // Section 05 · Press Kit Thumbnails & Hover Peeks
+    kitProfile: '',
+    kitCertificates: '',
+    kitLogos: '',
+    kitFounders: '',
+  },
 } as const;
 
 /* Safe YouTube Embed URL Extractor (supports watch?v=, youtu.be/, embed/, shorts/) */
@@ -1142,3 +1202,452 @@ export const CLAPPER_SCENES: ClapperScene[] = [
     image: MEDIA_ASSETS.clapperScenes.promotions,
   },
 ];
+
+/* =========================================================================
+   AWARDS & GALLERY PAGE DATA (#/awards-gallery)
+   Verified Kishore Film Productions honours & empty-ready archive slots.
+   ========================================================================= */
+
+export type GalleryCategory = 'ALL' | 'AWARDS' | 'ON SET' | 'CELEBRITY' | 'PRESS';
+
+export interface GalleryLightboxItem {
+  id: string;
+  indexLabel: string;
+  category: Exclude<GalleryCategory, 'ALL'> | 'RECOGNITION';
+  year: number;
+  title: string;
+  subtitle: string;
+  caption: string;
+  image: string;
+}
+
+export const GALLERY_SPOTLIGHT: GalleryLightboxItem[] = [
+  {
+    id: 'spot-1',
+    indexLabel: '01 / 05',
+    category: 'AWARDS',
+    year: 2023,
+    title: 'Dadasaheb Phalke Award',
+    subtitle: 'Best Producer · 2022 & 2023',
+    caption:
+      'Back-to-back Best Producer recognition at the Dadasaheb Phalke Awards honouring leadership across cinema, commercials, and music.',
+    image: MEDIA_ASSETS.gallery.spotlight01,
+  },
+  {
+    id: 'spot-2',
+    indexLabel: '02 / 05',
+    category: 'AWARDS',
+    year: 2023,
+    title: 'Dadasaheb Phalke Award',
+    subtitle: 'Best Production House · 2022 & 2023',
+    caption:
+      'Two consecutive years recognised as Best Production House for consistent quality across ad shoots, music videos, and original content.',
+    image: MEDIA_ASSETS.gallery.spotlight02,
+  },
+  {
+    id: 'spot-3',
+    indexLabel: '03 / 05',
+    category: 'AWARDS',
+    year: 2025,
+    title: 'LOT Award 2025',
+    subtitle: 'Best Production Company · 2025',
+    caption:
+      'Awarded Best Production Company at LOT Award 2025 following a landmark year of releases and brand collaborations.',
+    image: MEDIA_ASSETS.gallery.spotlight03,
+  },
+  {
+    id: 'spot-4',
+    indexLabel: '04 / 05',
+    category: 'AWARDS',
+    year: 2023,
+    title: 'Indian Excellence Award',
+    subtitle: '2023 Honour',
+    caption:
+      'National recognition celebrating creative direction, production discipline, and contribution to contemporary Indian entertainment.',
+    image: MEDIA_ASSETS.gallery.spotlight04,
+  },
+  {
+    id: 'spot-5',
+    indexLabel: '05 / 05',
+    category: 'RECOGNITION',
+    year: 2022,
+    title: 'Mid-Day Award',
+    subtitle: 'Best Production House · Youngest Producer Recognition',
+    caption:
+      'Honoured by Mid-Day as Best Production House alongside special recognition for Karishma Kishore as Youngest Producer.',
+    image: MEDIA_ASSETS.gallery.spotlight05,
+  },
+];
+
+export interface GalleryWallItem {
+  id: string;
+  num: string;
+  title: string;
+  subtitle: string;
+  category: Exclude<GalleryCategory, 'ALL'>;
+  year: number;
+  honourKey?: string;
+  caption: string;
+  image: string;
+}
+
+// Exactly 12 items: 5 AWARDS, 3 ON SET, 2 CELEBRITY, 2 PRESS
+export const GALLERY_WALL_ITEMS: GalleryWallItem[] = [
+  {
+    id: 'w-01',
+    num: '01',
+    title: 'Dadasaheb Phalke · Best Producer',
+    subtitle: 'Ceremony Stage Honour · 2022 & 2023',
+    category: 'AWARDS',
+    year: 2023,
+    honourKey: 'dadasaheb-producer',
+    caption: 'Dadasaheb Phalke Award stage recognition for Best Producer (2022 & 2023).',
+    image: MEDIA_ASSETS.gallery.award01,
+  },
+  {
+    id: 'w-02',
+    num: '02',
+    title: 'Dadasaheb Phalke · Production House',
+    subtitle: 'Trophy Presentation · 2022 & 2023',
+    category: 'AWARDS',
+    year: 2022,
+    honourKey: 'dadasaheb-house',
+    caption: 'Best Production House recognition across back-to-back award seasons.',
+    image: MEDIA_ASSETS.gallery.award02,
+  },
+  {
+    id: 'w-03',
+    num: '03',
+    title: 'FIRDOUS · Kashmir Location Unit',
+    subtitle: 'Principal Production Still',
+    category: 'ON SET',
+    year: 2025,
+    caption: 'On-location production frame from the priority feature film FIRDOUS — The Whispers of Valley.',
+    image: MEDIA_ASSETS.gallery.onSet01,
+  },
+  {
+    id: 'w-04',
+    num: '04',
+    title: 'LOT Award 2025 · Best Company',
+    subtitle: 'Ceremony Moment · 2025',
+    category: 'AWARDS',
+    year: 2025,
+    honourKey: 'lot-2025',
+    caption: 'LOT Award 2025 honouring Kishore Film Productions as Best Production Company.',
+    image: MEDIA_ASSETS.gallery.award03,
+  },
+  {
+    id: 'w-05',
+    num: '05',
+    title: 'Artist & Talent Collaboration',
+    subtitle: 'Featured Cast & Singers',
+    category: 'CELEBRITY',
+    year: 2023,
+    caption: 'Archive moment with leading actors, vocalists, and creative collaborators.',
+    image: MEDIA_ASSETS.gallery.celebrity01,
+  },
+  {
+    id: 'w-06',
+    num: '06',
+    title: 'Indian Excellence Award 2023',
+    subtitle: 'Official Ceremony Archive',
+    category: 'AWARDS',
+    year: 2023,
+    honourKey: 'indian-excellence-midday',
+    caption: 'Indian Excellence Award 2023 recognising creative excellence in Indian production.',
+    image: MEDIA_ASSETS.gallery.award04,
+  },
+  {
+    id: 'w-07',
+    num: '07',
+    title: 'Studio Foundations · First Slate',
+    subtitle: 'Mumbai Inaugural Productions',
+    category: 'ON SET',
+    year: 2017,
+    caption: 'Early production setups marking the launch of Kishore Film Productions in December 2017.',
+    image: MEDIA_ASSETS.gallery.onSet02,
+  },
+  {
+    id: 'w-08',
+    num: '08',
+    title: 'Brand & Media Press Feature',
+    subtitle: 'Editorial Coverage · Print & Digital',
+    category: 'PRESS',
+    year: 2021,
+    caption: 'Editorial feature highlighting growth across 200+ commercial shoots and music releases.',
+    image: MEDIA_ASSETS.gallery.press01,
+  },
+  {
+    id: 'w-09',
+    num: '09',
+    title: 'Mid-Day Award · Youngest Producer',
+    subtitle: 'Best Production House Recognition',
+    category: 'AWARDS',
+    year: 2022,
+    honourKey: 'indian-excellence-midday',
+    caption: 'Mid-Day Award recognition honouring Best Production House and Youngest Producer.',
+    image: MEDIA_ASSETS.gallery.award05,
+  },
+  {
+    id: 'w-10',
+    num: '10',
+    title: 'Music Video Floor & Lighting Rig',
+    subtitle: 'Zee Music & Independent Releases',
+    category: 'ON SET',
+    year: 2019,
+    caption: 'Behind-the-scenes unit frame from the growing 55+ music video production slate.',
+    image: MEDIA_ASSETS.gallery.onSet03,
+  },
+  {
+    id: 'w-11',
+    num: '11',
+    title: 'Red Carpet & Guest Appearances',
+    subtitle: 'Industry Evenings · Mumbai',
+    category: 'CELEBRITY',
+    year: 2025,
+    caption: 'Evening ceremony and screening appearances across the Mumbai entertainment circuit.',
+    image: MEDIA_ASSETS.gallery.celebrity02,
+  },
+  {
+    id: 'w-12',
+    num: '12',
+    title: 'Upcoming 2026 Feature & OTT Slate',
+    subtitle: 'Press Announcements & Lookbooks',
+    category: 'PRESS',
+    year: 2026,
+    caption: 'Press stills and official launch announcements preparing the 2026 theatrical and OTT slate.',
+    image: MEDIA_ASSETS.gallery.press02,
+  },
+];
+
+export interface GalleryYearBook {
+  year: number;
+  shade: string;
+  heightPct: number;
+  title: string;
+  summary: string;
+  prints: [string, string, string];
+  printLabels: [string, string, string];
+}
+
+export const GALLERY_YEAR_BOOKS: GalleryYearBook[] = [
+  {
+    year: 2017,
+    shade: '#1c1917',
+    heightPct: 76,
+    title: 'Studio Founded',
+    summary:
+      'Kishore Film Productions launches in December 2017 in Mumbai as a tribute to legacy and cinema.',
+    prints: [
+      MEDIA_ASSETS.gallery.year2017a,
+      MEDIA_ASSETS.gallery.year2017b,
+      MEDIA_ASSETS.gallery.year2017c,
+    ],
+    printLabels: ['Inaugural Slate', 'Mumbai Office', 'First Unit'],
+  },
+  {
+    year: 2019,
+    shade: '#211d1a',
+    heightPct: 84,
+    title: 'Commercial Momentum',
+    summary:
+      'Scaling rapidly into brand films, television commercials, and early independent music video sets.',
+    prints: [
+      MEDIA_ASSETS.gallery.year2019a,
+      MEDIA_ASSETS.gallery.year2019b,
+      MEDIA_ASSETS.gallery.year2019c,
+    ],
+    printLabels: ['Ad Floor', 'Soundstage', 'Music Unit'],
+  },
+  {
+    year: 2021,
+    shade: '#191715',
+    heightPct: 80,
+    title: 'Zee Music & Scale',
+    summary:
+      'Expanding music video partnerships including Tere Mere Darmiyaan alongside growing brand campaigns.',
+    prints: [
+      MEDIA_ASSETS.gallery.year2021a,
+      MEDIA_ASSETS.gallery.year2021b,
+      MEDIA_ASSETS.gallery.year2021c,
+    ],
+    printLabels: ['Label Release', 'Press Feature', 'Camera Crew'],
+  },
+  {
+    year: 2022,
+    shade: '#25201b',
+    heightPct: 92,
+    title: 'First National Honours',
+    summary:
+      'Dadasaheb Phalke Award year one for Best Producer and Best Production House, plus Mid-Day recognition.',
+    prints: [
+      MEDIA_ASSETS.gallery.year2022a,
+      MEDIA_ASSETS.gallery.year2022b,
+      MEDIA_ASSETS.gallery.year2022c,
+    ],
+    printLabels: ['Phalke Stage', 'Mid-Day Award', 'Trophy Night'],
+  },
+  {
+    year: 2023,
+    shade: '#2b241d',
+    heightPct: 96,
+    title: 'Back-to-Back Acclaim',
+    summary:
+      'Second consecutive Dadasaheb Phalke Award season alongside the Indian Excellence Award 2023.',
+    prints: [
+      MEDIA_ASSETS.gallery.year2023a,
+      MEDIA_ASSETS.gallery.year2023b,
+      MEDIA_ASSETS.gallery.year2023c,
+    ],
+    printLabels: ['Phalke 2023', 'Excellence Award', 'Artist Night'],
+  },
+  {
+    year: 2025,
+    shade: '#201c19',
+    heightPct: 88,
+    title: 'LOT Award & FIRDOUS',
+    summary:
+      'Best Production Company at LOT Award 2025 with Pyaar Di Drift crossing 1.1M+ views and FIRDOUS in focus.',
+    prints: [
+      MEDIA_ASSETS.gallery.year2025a,
+      MEDIA_ASSETS.gallery.year2025b,
+      MEDIA_ASSETS.gallery.year2025c,
+    ],
+    printLabels: ['LOT 2025', 'FIRDOUS Unit', 'Red Carpet'],
+  },
+  {
+    year: 2026,
+    shade: '#1e1b18',
+    heightPct: 82,
+    title: 'Next Cinema Chapter',
+    summary:
+      '200+ ad shoots, 55+ music videos, 5 verified honours, and an ambitious theatrical and OTT slate ahead.',
+    prints: [
+      MEDIA_ASSETS.gallery.year2026a,
+      MEDIA_ASSETS.gallery.year2026b,
+      MEDIA_ASSETS.gallery.year2026c,
+    ],
+    printLabels: ['Press Slate', 'OTT Originals', 'Studio Look'],
+  },
+];
+
+export interface GalleryHonourPolaroid {
+  id: string;
+  honourKey: string;
+  title: string;
+  yearTag: string;
+  category: string;
+  citation: string;
+  tiltDeg: string;
+  tapeDeg: string;
+  image: string;
+  filterYear?: number;
+}
+
+export const GALLERY_HONOUR_CARDS: GalleryHonourPolaroid[] = [
+  {
+    id: 'pol-1',
+    honourKey: 'dadasaheb-producer',
+    title: 'Dadasaheb Phalke',
+    yearTag: '2022 & 2023',
+    category: 'BEST PRODUCER',
+    citation:
+      'Two consecutive years recognising Karishma Kishore for executive leadership across film, ad, and music production.',
+    tiltDeg: '-4deg',
+    tapeDeg: '-7deg',
+    image: MEDIA_ASSETS.gallery.polaroid01,
+    filterYear: 2023,
+  },
+  {
+    id: 'pol-2',
+    honourKey: 'dadasaheb-house',
+    title: 'Dadasaheb Phalke',
+    yearTag: '2022 & 2023',
+    category: 'PRODUCTION HOUSE',
+    citation:
+      'Honoured back-to-back as Best Production House for disciplined execution across 200+ commercials and 55+ music videos.',
+    tiltDeg: '3deg',
+    tapeDeg: '5deg',
+    image: MEDIA_ASSETS.gallery.polaroid02,
+    filterYear: 2022,
+  },
+  {
+    id: 'pol-3',
+    honourKey: 'lot-2025',
+    title: 'LOT Award 2025',
+    yearTag: '2025',
+    category: 'BEST COMPANY',
+    citation:
+      'Awarded Best Production Company at LOT Award 2025 celebrating creative impact and growing digital reach.',
+    tiltDeg: '-2deg',
+    tapeDeg: '-4deg',
+    image: MEDIA_ASSETS.gallery.polaroid03,
+    filterYear: 2025,
+  },
+  {
+    id: 'pol-4',
+    honourKey: 'indian-excellence-midday',
+    title: 'Indian Excellence & Mid-Day',
+    yearTag: '2022 & 2023',
+    category: 'YOUNGEST PRODUCER',
+    citation:
+      'Dual recognition spanning the Indian Excellence Award 2023 and Mid-Day Award for Best Production House.',
+    tiltDeg: '5deg',
+    tapeDeg: '6deg',
+    image: MEDIA_ASSETS.gallery.polaroid04,
+    filterYear: 2023,
+  },
+];
+
+export interface PressKitAsset {
+  id: string;
+  title: string;
+  subtitle: string;
+  webSpec: string;
+  printSpec: string;
+  creditLine: string;
+  image: string;
+}
+
+export const PRESS_KIT_ASSETS: PressKitAsset[] = [
+  {
+    id: 'kit-profile',
+    title: 'Company Profile Deck',
+    subtitle: 'PDF · Brand & Investor Overview',
+    webSpec: 'PDF · 4.2 MB · 150 DPI',
+    printSpec: 'PDF/X · 24 MB · 300 DPI',
+    creditLine: 'Courtesy: Kishore Film Productions (Mumbai, Est. 2017)',
+    image: MEDIA_ASSETS.gallery.kitProfile,
+  },
+  {
+    id: 'kit-certs',
+    title: 'Award Certificates & Photos',
+    subtitle: 'High-Res Ceremony Pack',
+    webSpec: 'ZIP · 18 MB · sRGB JPG',
+    printSpec: 'ZIP · 110 MB · CMYK TIFF',
+    creditLine: 'Award Archive © Kishore Film Productions · Mumbai',
+    image: MEDIA_ASSETS.gallery.kitCertificates,
+  },
+  {
+    id: 'kit-logos',
+    title: 'Official Logos & Brand Kit',
+    subtitle: 'Monogram & Wordmarks',
+    webSpec: 'ZIP · 2.4 MB · SVG / PNG',
+    printSpec: 'ZIP · 14 MB · EPS / PDF',
+    creditLine: 'Official Brand Mark — Kishore Film Productions',
+    image: MEDIA_ASSETS.gallery.kitLogos,
+  },
+  {
+    id: 'kit-founders',
+    title: 'Founder & Studio Stills',
+    subtitle: 'Press-Ready Portraits',
+    webSpec: 'ZIP · 9.6 MB · 2000px JPG',
+    printSpec: 'ZIP · 64 MB · 300 DPI TIFF',
+    creditLine: 'Portraits © Kishore Film Productions · Editorial Use',
+    image: MEDIA_ASSETS.gallery.kitFounders,
+  },
+];
+
+export const GALLERY_YEAR_RULER = [
+  2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026,
+] as const;

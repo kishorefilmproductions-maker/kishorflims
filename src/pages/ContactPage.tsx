@@ -3,7 +3,7 @@ import { ArrowDown, ArrowRight, Check } from 'lucide-react';
 import { FooterSection } from '../components/FooterSection';
 import { Reveal } from '../components/KfPrimitives';
 
-export type AppRoute = 'home' | 'films-production' | 'about' | 'contact';
+export type AppRoute = 'home' | 'films-production' | 'about' | 'awards-gallery' | 'contact';
 
 interface ContactPageProps {
   onNavigateRoute: (next: AppRoute) => void;

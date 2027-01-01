@@ -18,7 +18,9 @@ import { Reveal } from '../components/KfPrimitives';
 
 interface FilmsProductionPageProps {
   onBackToMusic: () => void;
-  onNavigateRoute?: (next: 'home' | 'films-production' | 'about' | 'contact') => void;
+  onNavigateRoute?: (
+    next: 'home' | 'films-production' | 'about' | 'awards-gallery' | 'contact'
+  ) => void;
   onWatchTab: (tab: PortfolioTab) => void;
   onOpenProfile: () => void;
   onEnquire: (subject?: string) => void;
@@ -307,9 +309,17 @@ export function FilmsProductionPage({
   const pipeBarRef = useRef<HTMLDivElement>(null);
   const isDraggingPipeRef = useRef(false);
 
-  // Section 05 · Channel reminder state
+  // Section 05 · Channel reminder & live counter state
   const [reminded, setReminded] = useState(false);
   const [bellRingKey, setBellRingKey] = useState(0);
+  const [subscriberCount, setSubscriberCount] = useState(13754);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setSubscriberCount((prev) => prev + 1);
+    }, 10000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const filterCounts = useMemo(() => {
     const counts: Record<StripCategory, number> = {
@@ -1068,7 +1078,7 @@ export function FilmsProductionPage({
                 <div className="font-mono-tab text-[11px] font-bold tracking-[0.2em] uppercase text-[var(--faint)]">
                   YOUTUBE SUBSCRIBERS · @kishorefilmproductions
                 </div>
-                <div className="fp-stroke-num fp-sub-num">13K</div>
+                <div className="fp-stroke-num fp-sub-num">{subscriberCount}</div>
                 <div className="font-mono-tab text-[11px] font-bold tracking-[0.2em] uppercase text-[var(--muted)]">
                   OFFICIAL CHANNEL · 21 VIDEOS · 1.1M+ TOP RELEASE
                 </div>

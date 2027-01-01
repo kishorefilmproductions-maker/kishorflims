@@ -1,11 +1,13 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { MEDIA_ASSETS } from '../data/kfpData';
 import { FooterSection } from '../components/FooterSection';
 import { MediaSlot, Reveal } from '../components/KfPrimitives';
 
 interface AboutPageProps {
-  onNavigateRoute: (next: 'home' | 'films-production' | 'about' | 'contact') => void;
+  onNavigateRoute: (
+    next: 'home' | 'films-production' | 'about' | 'awards-gallery' | 'contact'
+  ) => void;
   onOpenEnquiry: (preselect?: string) => void;
   onOpenProfile: () => void;
   onToast: (msg: string) => void;
@@ -261,47 +263,6 @@ const YEAR_MILESTONES: Record<
 };
 
 /* =========================================================
-   Section 05 Data · Jagged-Edge Pinboard Honours
-   ========================================================= */
-const HONOURS_CARDS = [
-  {
-    year: '2022 & 2023',
-    title: 'Dadasaheb Phalke Award',
-    sub: 'Best Producer · 2022 & 2023',
-    rot: '-3deg',
-    offsetY: '26px',
-  },
-  {
-    year: '2022 & 2023',
-    title: 'Dadasaheb Phalke Award',
-    sub: 'Best Production House · 2022 & 2023',
-    rot: '2deg',
-    offsetY: '-12px',
-  },
-  {
-    year: '2025',
-    title: 'LOT Award 2025',
-    sub: 'Best Production Company · 2025',
-    rot: '-1deg',
-    offsetY: '-34px',
-  },
-  {
-    year: '2023',
-    title: 'Indian Excellence Award',
-    sub: '2023 Recognition',
-    rot: '3deg',
-    offsetY: '16px',
-  },
-  {
-    year: 'HONOUR',
-    title: 'Mid-Day Award',
-    sub: 'Best Production House · Youngest Producer',
-    rot: '-2.5deg',
-    offsetY: '-6px',
-  },
-];
-
-/* =========================================================
    Section 06 Data · 3-Door Accordion
    ========================================================= */
 const CONNECT_DOORS = [
@@ -328,7 +289,6 @@ const CONNECT_DOORS = [
 export function AboutPage({
   onNavigateRoute,
   onOpenEnquiry,
-  onOpenProfile,
   onToast,
 }: AboutPageProps) {
   // Section 01 · Mixing Desk State
@@ -347,12 +307,6 @@ export function AboutPage({
   const rulerRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
   const [rulerRatio, setRulerRatio] = useState(1); // Start at 2026 showcasing full stats
-
-  // Section 05 · Pinboard Diagonal Connecting Threads + Watermark Parallax
-  const pinboardRef = useRef<HTMLDivElement>(null);
-  const pinRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const [pinLines, setPinLines] = useState<{ x1: number; y1: number; x2: number; y2: number }[]>([]);
-  const [pinParallax, setPinParallax] = useState({ x: 0, y: 0 });
 
   // Section 06 · 3-Door Accordion
   const [activeDoor, setActiveDoor] = useState(0);
@@ -434,42 +388,6 @@ export function AboutPage({
   const interpMusic = Math.round(milestone.music);
   const interpHonours = milestone.honours;
   const interpYears = Math.max(1, activeYear - 2017);
-
-  // Section 05 diagonal pinboard SVG thread lines
-  const recomputePinLines = useCallback(() => {
-    const board = pinboardRef.current;
-    if (!board) return;
-    const bRect = board.getBoundingClientRect();
-    const pts: { x: number; y: number }[] = [];
-    pinRefs.current.forEach((dot) => {
-      if (!dot) return;
-      const r = dot.getBoundingClientRect();
-      pts.push({
-        x: r.left - bRect.left + r.width / 2,
-        y: r.top - bRect.top + r.height / 2,
-      });
-    });
-    const next: { x1: number; y1: number; x2: number; y2: number }[] = [];
-    for (let i = 0; i < pts.length - 1; i++) {
-      next.push({ x1: pts[i].x, y1: pts[i].y, x2: pts[i + 1].x, y2: pts[i + 1].y });
-    }
-    setPinLines(next);
-  }, []);
-
-  useLayoutEffect(() => {
-    recomputePinLines();
-    const board = pinboardRef.current;
-    if (!board) return;
-    const ro = new ResizeObserver(() => recomputePinLines());
-    ro.observe(board);
-    window.addEventListener('resize', recomputePinLines);
-    const t = window.setTimeout(recomputePinLines, 160);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', recomputePinLines);
-      window.clearTimeout(t);
-    };
-  }, [recomputePinLines]);
 
   const activeFrame = LEADERSHIP_FRAMES[activeFrameIdx];
 
@@ -982,100 +900,49 @@ export function AboutPage({
       </section>
 
       {/* =========================================
-          SECTION 05 · #honours — Staggered Jagged-Edge Pinboard
+          SECTION 05 · #honours — Compact Bridge Banner to Awards & Gallery
           ========================================= */}
-      <section id="honours" className="ab-section">
+      <section id="honours" className="ab-section py-12 sm:py-14">
         <div className="kfp-edge">
-          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div>
-              <div className="kfp-section-eyebrow">05 — RECOGNITION</div>
-              <h2 className="kfp-h-stack">
-                <span className="block kfp-h-thin">Verified</span>
-                <span className="block kfp-h-black">honours.</span>
-              </h2>
-            </div>
-
-            <button
-              type="button"
-              onClick={onOpenProfile}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-bold tracking-[0.16em] uppercase text-[var(--cream)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer self-start md:self-auto"
-              style={{ border: '1px solid var(--line-3)' }}
-            >
-              COMPANY PROFILE
-              <ArrowDown className="w-3.5 h-3.5" />
-            </button>
-          </Reveal>
-
-          <div
-            ref={pinboardRef}
-            className="ab-pinboard"
-            onMouseMove={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              const x = ((e.clientX - r.left) / r.width - 0.5) * 28;
-              const y = ((e.clientY - r.top) / r.height - 0.5) * 18;
-              setPinParallax({ x, y });
-            }}
-            onMouseLeave={() => setPinParallax({ x: 0, y: 0 })}
-          >
-            {/* Full-bleed hollow watermark with subtle parallax */}
+          <Reveal>
             <div
-              aria-hidden="true"
-              className="ab-pinboard__watermark"
+              className="rounded-2xl px-6 py-6 sm:px-9 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
               style={{
-                transform: `translate(calc(-50% + ${pinParallax.x.toFixed(1)}px), calc(-50% + ${pinParallax.y.toFixed(1)}px))`,
+                backgroundColor: '#171513',
+                border: '1px solid var(--line-2)',
               }}
             >
-              HONOURS
-            </div>
-
-            {/* Diagonal 1.5px Accent Thread Lines linking all 5 pins */}
-            <svg aria-hidden="true" className="ab-pinboard__svg">
-              {pinLines.map((ln, idx) => (
-                <line
-                  key={idx}
-                  x1={ln.x1}
-                  y1={ln.y1}
-                  x2={ln.x2}
-                  y2={ln.y2}
-                  stroke="var(--acc)"
-                  strokeWidth="1.5"
-                  opacity="0.72"
-                />
-              ))}
-            </svg>
-
-            <div className="ab-pinboard__grid">
-              {HONOURS_CARDS.map((card, idx) => (
-                <div
-                  key={`${card.title}-${idx}`}
-                  className="ab-pin-wrap"
-                  style={
-                    {
-                      '--py-off': card.offsetY,
-                      '--prot': card.rot,
-                    } as React.CSSProperties
-                  }
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+                <span
+                  className="font-mono-tab text-[11px] font-bold tracking-[0.26em] uppercase"
+                  style={{ color: 'var(--acc)' }}
                 >
-                  <span
-                    ref={(el) => {
-                      pinRefs.current[idx] = el;
-                    }}
-                    aria-hidden="true"
-                    className="ab-pin-dot"
-                  />
-                  <button
-                    type="button"
-                    onClick={onOpenProfile}
-                    className="ab-pin-card"
-                  >
-                    <div className="ab-pin-card__year">{card.year}</div>
-                    <div className="ab-pin-card__title">{card.title}</div>
-                    <div className="ab-pin-card__sub">{card.sub}</div>
-                  </button>
-                </div>
-              ))}
+                  05 — HONOURS
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:block w-px h-5"
+                  style={{ backgroundColor: 'var(--line-3)' }}
+                />
+                <span className="text-lg sm:text-2xl font-black tracking-tight text-[var(--cream)]">
+                  Awards &amp; Photo Archive
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onNavigateRoute('awards-gallery')}
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full text-xs font-extrabold tracking-[0.16em] uppercase transition-transform hover:-translate-y-0.5 cursor-pointer shrink-0 self-start sm:self-auto"
+                style={{
+                  backgroundColor: 'var(--acc)',
+                  color: 'var(--ink)',
+                }}
+              >
+                VIEW AWARDS &amp; GALLERY
+                <ArrowRight className="w-4 h-4" />
+              </button>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 

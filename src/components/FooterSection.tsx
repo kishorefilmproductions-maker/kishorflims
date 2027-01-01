@@ -10,9 +10,11 @@ import {
 import { KfCrownMark } from './KfPrimitives';
 
 interface FooterSectionProps {
-  mode?: 'music' | 'films' | 'about' | 'contact';
+  mode?: 'music' | 'films' | 'about' | 'awards' | 'contact';
   onOpenEnquiry: (preselect?: string) => void;
-  onSwitchRoute?: (next: 'home' | 'films-production' | 'about' | 'contact') => void;
+  onSwitchRoute?: (
+    next: 'home' | 'films-production' | 'about' | 'awards-gallery' | 'contact'
+  ) => void;
   onToast: (msg: string) => void;
 }
 
@@ -42,6 +44,13 @@ const ABOUT_FOOTER_LINKS = [
   { label: 'Connect', href: '#connect' },
 ];
 
+const AWARDS_FOOTER_LINKS = [
+  { label: 'Spotlight (21:9)', href: '#featured' },
+  { label: 'The Wall (12 Reel)', href: '#wall' },
+  { label: 'By Year (Shelf)', href: '#years' },
+  { label: 'Honours (3D Cards)', href: '#honours' },
+];
+
 const CONTACT_FOOTER_LINKS = [
   { label: 'Contact Header', href: '#contact-top' },
   { label: 'Routing', href: '#who' },
@@ -59,24 +68,31 @@ export function FooterSection({
   const [email, setEmail] = useState('');
   const isFilms = mode === 'films';
   const isAbout = mode === 'about';
+  const isAwards = mode === 'awards';
   const isContact = mode === 'contact';
 
   const marqueeItems =
-    isFilms || isAbout || isContact ? FILMS_MARQUEE_ITEMS : MUSIC_MARQUEE_ITEMS;
+    isFilms || isAbout || isAwards || isContact
+      ? FILMS_MARQUEE_ITEMS
+      : MUSIC_MARQUEE_ITEMS;
   const exploreLinks = isFilms
     ? FILMS_FOOTER_LINKS
     : isAbout
       ? ABOUT_FOOTER_LINKS
-      : isContact
-        ? CONTACT_FOOTER_LINKS
-        : MUSIC_FOOTER_LINKS;
+      : isAwards
+        ? AWARDS_FOOTER_LINKS
+        : isContact
+          ? CONTACT_FOOTER_LINKS
+          : MUSIC_FOOTER_LINKS;
   const watermarkText = isFilms
     ? 'CINEMA'
     : isAbout
       ? 'ABOUT'
-      : isContact
-        ? 'CONTACT'
-        : 'MUSIC';
+      : isAwards
+        ? 'HONOURS'
+        : isContact
+          ? 'CONTACT'
+          : 'MUSIC';
 
   const handleQuickConnect = (e: React.FormEvent) => {
     e.preventDefault();
@@ -148,18 +164,22 @@ export function FooterSection({
                     ? "Let's Create"
                     : isAbout
                       ? "Let's Build"
-                      : isContact
-                        ? "Let's Start"
-                        : "Let's Produce"}
+                      : isAwards
+                        ? "Let's Honour"
+                        : isContact
+                          ? "Let's Start"
+                          : "Let's Produce"}
                 </span>
                 <span className="block kfp-h-black">
                   {isFilms
                     ? 'Cinema.'
                     : isAbout
                       ? 'Legacy.'
-                      : isContact
-                        ? 'Talking.'
-                        : 'Music.'}
+                      : isAwards
+                        ? 'Excellence.'
+                        : isContact
+                          ? 'Talking.'
+                          : 'Music.'}
                 </span>
               </h2>
 
@@ -205,9 +225,11 @@ export function FooterSection({
                     ? 'Films & Studio'
                     : isAbout
                       ? 'About Studio'
-                      : isContact
-                        ? 'Contact Desk'
-                        : 'Music'}
+                      : isAwards
+                        ? 'Awards & Archive'
+                        : isContact
+                          ? 'Contact Desk'
+                          : 'Music'}
                 </h3>
                 <ul className="space-y-2.5 text-sm">
                   {exploreLinks.map((item) => (
@@ -254,6 +276,16 @@ export function FooterSection({
                           style={{ color: 'var(--acc)' }}
                         >
                           About Us →
+                        </button>
+                      )}
+                      {mode !== 'awards' && (
+                        <button
+                          type="button"
+                          onClick={() => onSwitchRoute('awards-gallery')}
+                          className="font-bold hover:opacity-80 transition-opacity cursor-pointer"
+                          style={{ color: 'var(--acc)' }}
+                        >
+                          Awards &amp; Gallery →
                         </button>
                       )}
                       {mode !== 'contact' && (
@@ -493,9 +525,11 @@ export function FooterSection({
                 ? '#films-top'
                 : isAbout
                   ? '#about-top'
-                  : isContact
-                    ? '#contact-top'
-                    : '#top'
+                  : isAwards
+                    ? '#awards-top'
+                    : isContact
+                      ? '#contact-top'
+                      : '#top'
             )
           }
           className="inline-flex items-center gap-2 font-mono-tab text-[10px] font-bold tracking-[0.18em] uppercase text-[var(--cream)] hover:text-[var(--acc)] transition-colors cursor-pointer"
