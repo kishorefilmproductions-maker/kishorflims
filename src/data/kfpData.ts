@@ -75,6 +75,22 @@ export const MEDIA_ASSETS = {
   spotlightImg04: '/src/assets/images/music_sleeve_romantic_1798663190798.jpg',
   spotlightImg05: '/src/assets/images/studio_chairs_minimal_1798663189577.jpg',
   spotlightImg06: '/src/assets/images/hero_kashmir_twilight_1798663189699.jpg',
+
+  // Films & Production Hero · 12 Distinct Cinema Backdrops (swap any path or HTTPS URL anytime)
+  clapperScenes: {
+    films: '/src/assets/images/cinema_soundstage_1798663190542.jpg',
+    television: '/src/assets/images/clapper_television_studio_1798812529053.jpg',
+    mythology: '/src/assets/images/mythological_temple_dusk_1798663192966.jpg',
+    ott: '/src/assets/images/clapper_ott_noir_1798812527597.jpg',
+    commercials: '/src/assets/images/clapper_commercial_rig_1798812526899.jpg',
+    music: '/src/assets/images/concert_stage_lights_1798663190552.jpg',
+    direction: '/src/assets/images/studio_chairs_minimal_1798663189577.jpg',
+    scripting: '/src/assets/images/clapper_scripting_desk_1798812530292.jpg',
+    editing: '/src/assets/images/clapper_editing_suite_1798812529986.jpg',
+    casting: '/src/assets/images/clapper_casting_spotlight_1798812532165.jpg',
+    locations: '/src/assets/images/hero_kashmir_twilight_1798663189699.jpg',
+    promotions: '/src/assets/images/music_sleeve_romantic_1798663190798.jpg',
+  },
 } as const;
 
 /* Safe YouTube Embed URL Extractor (supports watch?v=, youtu.be/, embed/, shorts/) */
@@ -982,3 +998,147 @@ export const FILMS_MARQUEE_ITEMS = [
 ];
 
 export const MARQUEE_ITEMS = MUSIC_MARQUEE_ITEMS;
+
+export interface ClapperScene {
+  index: string;
+  scene: string;
+  label: string;
+  pill: string;
+  thin: string;
+  bold: string;
+  desc: string;
+  image: string;
+}
+
+export const CLAPPER_SCENES: ClapperScene[] = [
+  {
+    index: '00',
+    scene: 'STUDIO',
+    label: 'Studio',
+    pill: 'FILMS & PRODUCTION',
+    thin: 'KISHORE FILM',
+    bold: 'PRODUCTIONS.',
+    desc: 'Films, commercials, OTT originals & creative direction from Mumbai.',
+    image: MEDIA_ASSETS.heroCover,
+  },
+  {
+    index: '01',
+    scene: 'FILMS',
+    label: 'Films',
+    pill: 'FEATURE FILMS',
+    thin: 'CINEMATIC',
+    bold: 'FILMS.',
+    desc: 'Character-driven feature cinema crafted for big screens worldwide.',
+    image: MEDIA_ASSETS.clapperScenes.films,
+  },
+  {
+    index: '02',
+    scene: 'TELEVISION',
+    label: 'Television',
+    pill: 'BROADCAST',
+    thin: 'TELEVISION',
+    bold: 'SERIALS.',
+    desc: 'Engaging episodic drama built for Indian household audiences.',
+    image: MEDIA_ASSETS.clapperScenes.television,
+  },
+  {
+    index: '03',
+    scene: 'MYTHOLOGY',
+    label: 'Mythology',
+    pill: 'HERITAGE',
+    thin: 'MYTHOLOGICAL',
+    bold: 'SAGAS.',
+    desc: 'Culturally rooted narratives brought alive with monumental scale.',
+    image: MEDIA_ASSETS.clapperScenes.mythology,
+  },
+  {
+    index: '04',
+    scene: 'OTT',
+    label: 'OTT',
+    pill: 'STREAMING',
+    thin: 'OTT &',
+    bold: 'WEB SERIES.',
+    desc: 'Prestige digital storytelling for Netflix, Prime Video, Hotstar & ZEE5.',
+    image: MEDIA_ASSETS.clapperScenes.ott,
+  },
+  {
+    index: '05',
+    scene: 'COMMERCIALS',
+    label: 'Commercials',
+    pill: '200+ SHOOTS',
+    thin: 'COMMERCIAL',
+    bold: 'AD FILMS.',
+    desc: 'High-impact brand storytelling and corporate visual campaigns.',
+    image: MEDIA_ASSETS.clapperScenes.commercials,
+  },
+  {
+    index: '06',
+    scene: 'MUSIC',
+    label: 'Music',
+    pill: '55+ VIDEOS',
+    thin: 'MUSIC',
+    bold: 'VIDEOS.',
+    desc: 'Soulful visual worlds crafted alongside artists and leading labels.',
+    image: MEDIA_ASSETS.clapperScenes.music,
+  },
+  {
+    index: '07',
+    scene: 'DIRECTION',
+    label: 'Direction',
+    pill: 'CREATIVE',
+    thin: 'CREATIVE',
+    bold: 'DIRECTION.',
+    desc: 'Distinctive visual grammar, moodboards, and cohesive storytelling.',
+    image: MEDIA_ASSETS.clapperScenes.direction,
+  },
+  {
+    index: '08',
+    scene: 'SCRIPTING',
+    label: 'Scripting',
+    pill: 'STORY',
+    thin: 'SCRIPT &',
+    bold: 'STORY.',
+    desc: 'Original screenplays, narrative structure, and concept development.',
+    image: MEDIA_ASSETS.clapperScenes.scripting,
+  },
+  {
+    index: '09',
+    scene: 'EDITING',
+    label: 'Editing',
+    pill: 'FINISHING',
+    thin: 'POST &',
+    bold: 'EDITING.',
+    desc: 'Seamless offline cut, DI colour grading, and master delivery.',
+    image: MEDIA_ASSETS.clapperScenes.editing,
+  },
+  {
+    index: '10',
+    scene: 'CASTING',
+    label: 'Casting',
+    pill: 'TALENT',
+    thin: 'CELEBRITY &',
+    bold: 'CASTING.',
+    desc: 'Artist coordination across prominent actors, singers, and performers.',
+    image: MEDIA_ASSETS.clapperScenes.casting,
+  },
+  {
+    index: '11',
+    scene: 'LOCATIONS',
+    label: 'Locations',
+    pill: 'EXECUTION',
+    thin: 'LINE &',
+    bold: 'LOCATIONS.',
+    desc: 'Complete shoot logistics, scheduling, and unit execution pan-India.',
+    image: MEDIA_ASSETS.clapperScenes.locations,
+  },
+  {
+    index: '12',
+    scene: 'PROMOTIONS',
+    label: 'Promotions',
+    pill: 'LAUNCH',
+    thin: 'PROMO',
+    bold: 'CAMPAIGNS.',
+    desc: 'Strategic teasers, posters, digital buzz, and release rollouts.',
+    image: MEDIA_ASSETS.clapperScenes.promotions,
+  },
+];

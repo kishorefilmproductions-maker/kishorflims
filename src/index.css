@@ -2490,6 +2490,476 @@ footer#contact {
 }
 
 /* =========================================================
+   Films & Production Hero · 55% / 45% Split-Screen Studio
+   ========================================================= */
+.fhero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 55% 45%;
+  width: 100%;
+  min-height: max(100svh, 720px);
+  background: #0f0e0d;
+  border-bottom: 1px solid var(--line);
+  overflow-x: clip;
+}
+
+/* LEFT 55% Full-Bleed Sharp-Edged Cover Panel */
+.fhero__cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: max(100svh, 720px);
+  overflow: hidden;
+  background: #0e0d0c;
+  border-right: 1px solid color-mix(in srgb, var(--acc) 35%, transparent);
+}
+
+.fhero__cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  filter: contrast(1.08) brightness(0.76) saturate(0.84);
+  transition: opacity 0.55s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: scale(1.02);
+  pointer-events: none;
+}
+
+.fhero__cover-img.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.fhero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(16, 15, 14, 0.88) 0%,
+      rgba(16, 15, 14, 0.62) 55%,
+      rgba(16, 15, 14, 0.42) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(16, 15, 14, 0.42) 0%,
+      rgba(16, 15, 14, 0) 28%,
+      rgba(16, 15, 14, 0.62) 82%,
+      rgba(16, 15, 14, 0.9) 100%
+    );
+}
+
+.fhero__vert {
+  position: absolute;
+  right: 1.5vw;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.fhero__copy {
+  position: relative;
+  z-index: 3;
+  padding: clamp(120px, 14vh, 160px) clamp(24px, 4.5vw, 72px) clamp(32px, 5vh, 52px) clamp(20px, 3vw, 48px);
+}
+
+.fhero__eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #f5edd8;
+  border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent);
+  background: rgba(18, 17, 16, 0.48);
+  backdrop-filter: blur(6px);
+}
+
+.fhero__headline-wrap {
+  position: relative;
+  padding-left: clamp(16px, 1.8vw, 24px);
+  margin-bottom: clamp(16px, 2.2vh, 26px);
+}
+
+.fhero__accent-rule {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 2.5px;
+  border-radius: 2px;
+  background: var(--acc);
+}
+
+.fhero__title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fhero__title-thin {
+  font-size: clamp(2.4rem, 4.4vw, 4.4rem);
+  font-weight: 200;
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  color: var(--cream);
+  text-transform: uppercase;
+}
+
+.fhero__title-black {
+  font-size: clamp(2.8rem, 5.2vw, 5.3rem);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--cream);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.fhero__lead {
+  max-width: 470px;
+  font-size: clamp(14px, 1.05vw, 16.5px);
+  line-height: 1.58;
+  color: var(--muted);
+}
+
+/* Bottom Strip strictly inside Left 55% panel */
+.fhero__strip {
+  position: relative;
+  z-index: 3;
+  border-top: 1px solid rgba(245, 237, 216, 0.18);
+  background: rgba(14, 13, 12, 0.56);
+  backdrop-filter: blur(8px);
+}
+
+.fhero__strip-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px clamp(20px, 3vw, 48px);
+}
+
+.fhero__strip-tabs {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+
+.fhero__strip-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.fhero__strip-tab {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(245, 237, 216, 0.62);
+  background: transparent;
+  border: 0;
+  padding: 4px 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.fhero__strip-tab:hover,
+.fhero__strip-tab.is-active {
+  color: var(--acc);
+}
+
+.fhero__strip-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: transparent;
+  border: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.fhero__strip-cta:hover {
+  color: var(--acc);
+}
+
+/* RIGHT 45% Deep Obsidian Stage */
+.fhero__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: max(100svh, 720px);
+  background: #0f0e0d;
+  padding: 96px clamp(110px, 10vw, 156px) 56px clamp(24px, 3vw, 48px);
+  overflow: hidden;
+}
+
+.fhero__stage-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 46% 52%,
+    color-mix(in srgb, var(--acc) 18%, transparent) 0%,
+    transparent 56%
+  );
+}
+
+.fhero__sound-btn {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 237, 216, 0.18);
+  background: rgba(18, 17, 16, 0.72);
+  color: var(--muted);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.fhero__sound-btn:hover {
+  color: var(--acc);
+  border-color: color-mix(in srgb, var(--acc) 55%, transparent);
+}
+
+.fhero__board-wrap {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.fhero__board-anchor {
+  position: relative;
+  width: min(440px, 100%);
+}
+
+.fhero__tilt {
+  width: 100%;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+.fhero__tilt.is-tiltable {
+  transform: perspective(1200px) rotateX(var(--slate-rx, 0deg)) rotateY(var(--slate-ry, 0deg));
+  will-change: transform;
+}
+
+.fhero__clapper {
+  width: 100% !important;
+  max-width: none !important;
+  touch-action: none;
+}
+
+.fhero__flash {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--acc) 12%, transparent) 0%,
+    color-mix(in srgb, var(--acc) 92%, #fff) 44%,
+    #fff7e8 52%,
+    color-mix(in srgb, var(--acc) 88%, #fff) 64%,
+    color-mix(in srgb, var(--acc) 10%, transparent) 100%
+  ) !important;
+}
+
+.fhero__shadow {
+  width: 78%;
+  margin-top: 26px;
+}
+
+/* Glowing Circular Rotating TAP TO CLAP Badge */
+.fhero__badge {
+  position: absolute;
+  right: -24px;
+  bottom: -22px;
+  z-index: 7;
+  width: clamp(86px, 7.6vw, 114px);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.52),
+    0 0 36px color-mix(in srgb, var(--acc) 35%, transparent);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+}
+
+.fhero__badge:hover {
+  transform: scale(1.06);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.6),
+    0 0 44px color-mix(in srgb, var(--acc) 52%, transparent);
+}
+
+.fhero__badge:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 4px;
+}
+
+.fhero__badge-core {
+  position: absolute;
+  width: 38%;
+  height: 38%;
+  border-radius: 999px;
+  background: #121110;
+  color: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Far-Right Desktop Utility Rail */
+.fhero__rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 2.344vw;
+  z-index: 5;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 108px 0 32px;
+  text-align: right;
+  pointer-events: auto;
+}
+
+/* Mobile Compact Horizontal Categories Pill Strip */
+.fhero__mobile-cats {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 20px 4px 4px;
+  margin-top: 22px;
+}
+
+.fhero__mobile-cats::-webkit-scrollbar {
+  display: none;
+}
+
+.fhero__mobile-pill {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 237, 216, 0.16);
+  background: rgba(24, 22, 20, 0.85);
+  color: var(--muted);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fhero__mobile-pill.is-active {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #121110;
+}
+
+@media (max-width: 1023px) {
+  .fhero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .fhero__cover {
+    min-height: 500px;
+    border-right: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--acc) 35%, transparent);
+  }
+
+  .fhero__copy {
+    padding: 112px 20px 28px;
+  }
+
+  .fhero__strip-inner {
+    padding: 14px 20px;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+
+  .fhero__stage {
+    min-height: 0;
+    padding: 46px 16px 40px;
+  }
+
+  .fhero__board-anchor {
+    width: min(330px, 88vw);
+  }
+
+  .fhero__badge {
+    right: -12px;
+    bottom: -18px;
+    width: 86px;
+  }
+
+  .fhero__sound-btn {
+    left: 16px;
+    top: 16px;
+    bottom: auto;
+  }
+
+  .fhero__mobile-cats {
+    display: flex;
+  }
+}
+
+/* =========================================================
    Section 01 · Exact Studio Music Stage & Single 7-Song List
    ========================================================= */
 .music-layout {
@@ -3832,7 +4302,9 @@ footer#contact {
   .ct-quick-card,
   .ct-quick-card__arrow,
   .ct-social-row,
-  .ct-cond-wrap {
+  .ct-cond-wrap,
+  .fhero__cover-img,
+  .fhero__badge {
     transition: none !important;
   }
   .kfp-reveal {
