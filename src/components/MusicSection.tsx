@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Camera,
   ExternalLink,
   Pause,
   Play,
@@ -10,13 +11,12 @@ import {
 } from 'lucide-react';
 import {
   getYouTubeEmbedUrl,
-  MUSIC_CRAFT_ITEMS,
   MUSIC_TRACKS,
   MusicTrack,
   SEEN_ON_PLATFORMS,
 } from '../data/kfpData';
 import { formatTimeSec } from '../utils/studioAudio';
-import { MediaSlot, Reveal, TiltCard } from './KfPrimitives';
+import { Reveal } from './KfPrimitives';
 import { VinylDisc } from './VinylDisc';
 
 export type PlaybackSource = 'youtube' | 'mp3' | 'synth';
@@ -42,6 +42,88 @@ interface MusicSectionProps {
   onToast: (msg: string) => void;
 }
 
+/**
+ * Crisp HD Poster Fallback Chain:
+ * 1. User-uploaded live preview (via subtle hover camera icon)
+ * 2. track.customPoster (MEDIA_ASSETS.songPosters inside kfpData.ts)
+ * 3. YouTube maxresdefault.jpg (1280x720 HD)
+ * 4. Automatic fallback if YouTube returns HTTP 200 with a 120x90 grey placeholder
+ *    -> sddefault.jpg -> hqdefault.jpg -> matte dark obsidian gradient
+ */
+function SongPosterLayer({
+  track,
+  uploadedUrl,
+  isActive,
+}: {
+  track: MusicTrack;
+  uploadedUrl?: string;
+  isActive: boolean;
+}) {
+  const candidates = [
+    uploadedUrl?.trim(),
+    track.customPoster?.trim(),
+    track.youtubeId
+      ? `https://i.ytimg.com/vi/${track.youtubeId}/maxresdefault.jpg`
+      : '',
+    track.youtubeId
+      ? `https://i.ytimg.com/vi/${track.youtubeId}/sddefault.jpg`
+      : '',
+    track.youtubeId
+      ? `https://i.ytimg.com/vi/${track.youtubeId}/hqdefault.jpg`
+      : '',
+  ].filter(Boolean) as string[];
+
+  const [step, setStep] = useState(0);
+  const candidateKey = candidates.join('|');
+
+  useEffect(() => {
+    setStep(0);
+  }, [candidateKey]);
+
+  const currentSrc = candidates[step];
+
+  const advanceFallback = () => {
+    setStep((prev) => (prev + 1 < candidates.length ? prev + 1 : candidates.length));
+  };
+
+  return (
+    <div
+      aria-hidden={!isActive}
+      className="absolute inset-0 transition-opacity duration-500 ease-out"
+      style={{ opacity: isActive ? 1 : 0, pointerEvents: 'none' }}
+    >
+      {currentSrc ? (
+        <img
+          src={currentSrc}
+          alt={track.title}
+          referrerPolicy="no-referrer"
+          loading={isActive ? 'eager' : 'lazy'}
+          onError={advanceFallback}
+          onLoad={(e) => {
+            // YouTube serves a 120x90 grey placeholder when maxresdefault is missing
+            if (
+              currentSrc.includes('i.ytimg.com') &&
+              e.currentTarget.naturalWidth <= 120
+            ) {
+              advanceFallback();
+            }
+          }}
+          className="w-full h-full object-cover object-center"
+          style={track.filter ? { filter: track.filter } : undefined}
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="w-full h-full"
+          style={{
+            background: 'linear-gradient(155deg, #1d1a17 0%, #0e0d0c 100%)',
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
 export function MusicSection({
   activeIndex,
   onSelectIndex,
@@ -51,7 +133,6 @@ export function MusicSection({
   durationSec,
   volume,
   muted,
-  playbackSource,
   onVolumeChange,
   onToggleMute,
   onSeek,
@@ -60,19 +141,36 @@ export function MusicSection({
   onToast,
 }: MusicSectionProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-  const [selectedCraftCode, setSelectedCraftCode] = useState<string | null>(null);
+  const [customPosters, setCustomPosters] = useState<Record<string, string>>({});
+  const customPostersRef = useRef<Record<string, string>>({});
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    customPostersRef.current = customPosters;
+  }, [customPosters]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(customPostersRef.current).forEach((url) => {
+        URL.revokeObjectURL(url);
+      });
+    };
+  }, []);
 
   const track = MUSIC_TRACKS[activeIndex] ?? MUSIC_TRACKS[0];
-  const cueTrack = hoveredIdx !== null && hoveredIdx !== activeIndex ? MUSIC_TRACKS[hoveredIdx] : null;
-  const activeCraft = selectedCraftCode
-    ? MUSIC_CRAFT_ITEMS.find((c) => c.code === selectedCraftCode) ?? null
-    : null;
+  const cueTrack =
+    hoveredIdx !== null && hoveredIdx !== activeIndex
+      ? MUSIC_TRACKS[hoveredIdx]
+      : null;
+  const displayTrack = cueTrack ?? track;
 
   const progressPct =
     durationSec > 0 ? Math.min(100, (elapsedSec / durationSec) * 100) : 0;
 
   const hasYouTube = Boolean(getYouTubeEmbedUrl(track.youtubeUrl));
-  const hasYouTubeMusic = Boolean(track.youtubeMusicUrl && track.youtubeMusicUrl.trim());
+  const hasYouTubeMusic = Boolean(
+    track.youtubeMusicUrl && track.youtubeMusicUrl.trim()
+  );
   const hasSpotify = Boolean(track.spotifyUrl && track.spotifyUrl.trim());
 
   const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -82,86 +180,30 @@ export function MusicSection({
     onSeek(ratio * durationSec);
   };
 
+  const handlePosterPicked = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const objectUrl = URL.createObjectURL(file);
+    const code = track.code;
+    setCustomPosters((prev) => {
+      if (prev[code]) {
+        URL.revokeObjectURL(prev[code]);
+      }
+      return { ...prev, [code]: objectUrl };
+    });
+    onToast(`Updated poster for ${track.title}.`);
+    e.target.value = '';
+  };
+
   const handlePrev = () => {
-    onSelectIndex((activeIndex - 1 + MUSIC_TRACKS.length) % MUSIC_TRACKS.length, isPlaying);
+    onSelectIndex(
+      (activeIndex - 1 + MUSIC_TRACKS.length) % MUSIC_TRACKS.length,
+      true
+    );
   };
 
   const handleNext = () => {
-    onSelectIndex((activeIndex + 1) % MUSIC_TRACKS.length, isPlaying);
-  };
-
-  const renderRow = (item: (typeof MUSIC_TRACKS)[number], idx: number) => {
-    const active = activeIndex === idx;
-    return (
-      <li key={item.code} className="relative">
-        <button
-          type="button"
-          onClick={() => onSelectIndex(idx, true)}
-          onMouseEnter={() => setHoveredIdx(idx)}
-          onMouseLeave={() => setHoveredIdx(null)}
-          className="track-row relative w-full text-left px-3.5 py-3 flex items-center gap-3 transition-colors cursor-pointer overflow-hidden"
-          style={
-            {
-              '--p': `${progressPct}%`,
-              backgroundColor: active ? 'var(--acc)' : 'transparent',
-              color: active ? 'var(--ink)' : 'var(--cream)',
-              borderBottom: active ? '1px solid transparent' : '1px solid var(--line)',
-            } as React.CSSProperties
-          }
-        >
-          {/* Dark translucent left-to-right progress sweep on active row */}
-          {active && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 transition-[width] duration-200 ease-linear"
-              style={{
-                width: 'var(--p)',
-                backgroundColor: 'rgba(18, 17, 16, 0.24)',
-              }}
-            />
-          )}
-
-          <span
-            className="relative z-10 font-mono-tab text-xs font-bold shrink-0"
-            style={{ color: active ? 'var(--ink)' : 'var(--faint)' }}
-          >
-            {item.code}
-          </span>
-          <span className="track-row__name relative z-10 flex-1 min-w-0">
-            <span
-              className="block text-[13px] font-bold leading-snug"
-              style={{ color: active ? 'var(--ink)' : 'var(--cream)' }}
-            >
-              {item.title}
-            </span>
-            <span
-              className="block text-[11px] leading-snug mt-0.5 whitespace-normal"
-              style={{
-                color: active ? 'rgba(18, 17, 16, 0.78)' : 'var(--faint)',
-              }}
-            >
-              {item.subtitle}
-            </span>
-          </span>
-
-          {/* Right side: ▶ / ❚❚ icon replaces duration on active row */}
-          <span
-            className="track-row__meta relative z-10 shrink-0 font-mono-tab text-[10px] flex items-center justify-center"
-            style={{ color: active ? 'var(--ink)' : 'var(--faint)' }}
-          >
-            {active ? (
-              isPlaying ? (
-                <Pause className="w-4 h-4 fill-current" />
-              ) : (
-                <Play className="w-4 h-4 fill-current ml-0.5" />
-              )
-            ) : (
-              item.duration
-            )}
-          </span>
-        </button>
-      </li>
-    );
+    onSelectIndex((activeIndex + 1) % MUSIC_TRACKS.length, true);
   };
 
   return (
@@ -174,451 +216,329 @@ export function MusicSection({
       }}
     >
       <div className="kfp-edge">
-        {/* Header */}
+        {/* Section Header */}
         <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
           <div>
-            <div className="flex items-center gap-3 mb-3">
-              <span
-                className="font-mono-tab text-xs font-bold tracking-[0.2em]"
-                style={{ color: 'var(--acc)' }}
-              >
-                01
-              </span>
-              <span
-                className="w-8 h-px"
-                style={{ backgroundColor: 'var(--acc)' }}
-                aria-hidden="true"
-              />
-              <span className="font-mono-tab text-[11px] font-semibold tracking-[0.2em] uppercase text-[var(--faint)]">
-                @kishorefilmproductions
-              </span>
+            <div className="kfp-section-eyebrow">
+              01 · @kishorefilmproductions
             </div>
-            <h2>
-              <span className="block kfp-h-thin text-[clamp(2.1rem,4.4vw,3.8rem)]">
-                Signature
-              </span>
-              <span className="block kfp-h-black text-[clamp(2.35rem,5vw,4.35rem)]">
-                Sounds<span style={{ color: 'var(--acc)' }}>.</span>
-              </span>
+            <h2 className="kfp-h-stack">
+              <span className="block kfp-h-thin">Signature</span>
+              <span className="block kfp-h-black">Sounds.</span>
             </h2>
           </div>
 
-          <p className="text-sm sm:text-base text-[var(--muted)] max-w-[44ch] leading-relaxed">
-            Seven official releases playing continuously from the Kishore Film
-            Productions YouTube catalogue.
-          </p>
+          <div className="kfp-section-meta md:text-right">
+            7 Verified YouTube Releases
+          </div>
         </Reveal>
 
-        {/* 2-Column Asymmetric Split */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* LEFT: 3D Tilt Square 1:1 Sleeve + Physical Sliding Vinyl Disc */}
-          <Reveal className="lg:col-span-5 flex flex-col gap-5">
-            <div className="relative flex items-center justify-start pr-16 sm:pr-28 lg:pr-20 py-3">
-              {/* Physical Sliding Vinyl Disc: translateX(13.5%) paused -> translateX(34.6%) playing */}
+        {/* Main 2-Part Exact Studio Layout */}
+        <div className="music-layout">
+          {/* LEFT: 700x560 Stage — Square Cover (80%) + Peeking Spinning Vinyl (74.3%) */}
+          <Reveal className="music-art-col flex flex-col gap-6">
+            <div className="music-art">
+              {/* Peeking Glossy 12-Inch LP */}
               <div
-                className="absolute left-0 top-1/2 w-[78%] max-w-[350px] aspect-square pointer-events-none"
-                style={{
-                  transform: `translateY(-50%) translateX(${isPlaying ? '34.6%' : '13.5%'})`,
-                  transition: 'transform 0.7s cubic-bezier(0.6, 0, 0.2, 1)',
-                }}
+                className={`music-art__disc ${isPlaying ? 'is-playing' : ''}`}
               >
                 <VinylDisc
                   isPlaying={isPlaying}
                   fastSpin
-                  sideLabel={`SIDE ${track.side}`}
+                  sideLabel="KFP LP"
                   labelTitle={track.title}
                   labelSub={track.code}
                 />
               </div>
 
-              {/* 3D Tilt Square 1:1 Artwork Sleeve */}
-              <TiltCard
-                maxTilt={7}
-                className="relative z-10 w-[80%] max-w-[380px] aspect-square rounded-2xl overflow-hidden shadow-[0_28px_68px_rgba(0,0,0,0.68)]"
-              >
+              {/* Square 1:1 Crossfading Cover Poster */}
+              <div className="music-art__cover">
+                {MUSIC_TRACKS.map((item, idx) => (
+                  <SongPosterLayer
+                    key={item.code}
+                    track={item}
+                    uploadedUrl={customPosters[item.code]}
+                    isActive={idx === activeIndex}
+                  />
+                ))}
+
+                {/* Subtle bottom contrast vignette */}
                 <div
-                  className="w-full h-full"
-                  style={{ boxShadow: 'inset 0 0 0 1px var(--line-2)' }}
-                >
-                  <MediaSlot
-                    src={track.image}
-                    alt={track.title}
-                    slotCode={track.slotCode}
-                    filter={track.filter}
-                    className="w-full h-full"
-                    fallbackTitle={track.title}
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#0e0d0c]/92 via-[#0e0d0c]/20 to-transparent"
-                  />
-                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between text-[#f5edd8]">
-                    <span
-                      className="font-mono-tab text-[10px] font-bold tracking-[0.2em] uppercase px-2.5 py-1 rounded-full"
-                      style={{
-                        backgroundColor: 'rgba(14,13,12,0.72)',
-                        border: '1px solid var(--line-2)',
-                      }}
-                    >
-                      {track.code} · Side {track.side}
-                    </span>
-                    <span className="font-mono-tab text-[10px] font-semibold tracking-[0.12em] uppercase text-[#cfc7b4]">
-                      {track.badge}
-                    </span>
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-[#0e0d0c]/88 via-[#0e0d0c]/12 to-transparent pointer-events-none z-[3]"
+                />
+
+                {/* Minimal top-left track code */}
+                <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none z-[4]">
+                  <span
+                    className="font-mono-tab text-[10px] font-bold tracking-[0.22em] uppercase px-2.5 py-1 rounded-full text-[var(--cream)]"
+                    style={{
+                      backgroundColor: 'rgba(14, 13, 12, 0.72)',
+                      border: '1px solid var(--line-2)',
+                    }}
+                  >
+                    {track.code}
+                  </span>
+                  <span className="font-mono-tab text-[10px] font-semibold tracking-[0.16em] uppercase text-[#e6dec8]">
+                    {track.views}
+                  </span>
+                </div>
+
+                {/* Minimal cover caption */}
+                <div className="absolute bottom-5 left-5 right-14 text-[#f5edd8] pointer-events-none z-[4]">
+                  <div className="text-lg sm:text-2xl font-black tracking-tight leading-tight">
+                    {track.title}
                   </div>
-                  <div className="absolute bottom-5 left-5 right-5 text-[#f5edd8]">
-                    <div className="text-xl sm:text-2xl font-black tracking-tight leading-tight">
-                      {track.title}
-                    </div>
-                    <div className="text-xs text-[#cfc7b4] mt-1">
-                      {track.subtitle}
-                    </div>
+                  <div className="text-xs text-[#cfc7b4] mt-1 line-clamp-1">
+                    {track.artist}
                   </div>
                 </div>
-              </TiltCard>
+
+                {/* Subtle Hover-Only Image Swap Button */}
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  aria-label={`Swap poster image for ${track.title}`}
+                  title="Swap poster image"
+                  className="music-art__swap"
+                >
+                  <Camera className="w-4 h-4" />
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePosterPicked}
+                  className="sr-only"
+                />
+              </div>
             </div>
 
-            {/* Active Caption Well */}
-            <div className="kfp-card-well rounded-2xl p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span
-                  className="font-mono-tab text-[10px] font-bold tracking-[0.16em] uppercase"
-                  style={{ color: 'var(--acc)' }}
+            {/* Minimal Action Row Below Cover */}
+            <div className="flex flex-wrap items-center gap-2.5 max-w-[560px]">
+              {hasYouTube && (
+                <button
+                  type="button"
+                  onClick={() => onOpenYouTube(track)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-mono-tab text-[10px] font-bold tracking-[0.16em] uppercase transition-opacity hover:opacity-90 cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--acc)',
+                    color: 'var(--ink)',
+                  }}
                 >
-                  {playbackSource === 'youtube'
-                    ? `YouTube · ${isPlaying ? 'Playing' : 'Ready'}`
-                    : `Studio Audio · ${isPlaying ? 'Playing' : 'Ready'}`}
-                </span>
-                <span className="font-mono-tab text-xs text-[var(--faint)]">
-                  {formatTimeSec(elapsedSec)} / {formatTimeSec(durationSec)}
-                </span>
-              </div>
-              <p className="text-sm leading-relaxed text-[var(--muted)] mb-3.5">
-                {track.note}
-              </p>
-
-              {/* Action Pills: Watch Video ↗ | YouTube Music ↗ | Spotify | Local MP3 */}
-              <div className="flex flex-wrap items-center gap-2">
-                {hasYouTube && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenYouTube(track)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono-tab text-[10px] font-bold tracking-[0.14em] uppercase transition-colors hover:opacity-90 cursor-pointer"
-                    style={{
-                      backgroundColor: 'var(--acc)',
-                      color: 'var(--ink)',
-                    }}
-                  >
-                    Watch Video ↗
-                  </button>
-                )}
-                {hasYouTubeMusic && (
-                  <a
-                    href={track.youtubeMusicUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono-tab text-[10px] font-bold tracking-[0.14em] uppercase transition-colors hover:bg-[var(--surface-2)] text-[var(--cream)]"
-                    style={{
-                      backgroundColor: 'var(--surface)',
-                      border: '1px solid var(--line-2)',
-                    }}
-                  >
-                    YouTube Music ↗
-                  </a>
-                )}
-                {hasSpotify && (
-                  <a
-                    href={track.spotifyUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono-tab text-[10px] font-bold tracking-[0.14em] uppercase transition-colors hover:bg-[var(--surface-2)] text-[var(--cream)]"
-                    style={{
-                      backgroundColor: 'var(--surface)',
-                      border: '1px solid var(--line-2)',
-                    }}
-                  >
-                    Spotify
-                    <ExternalLink className="w-3 h-3 text-[var(--acc)]" />
-                  </a>
-                )}
-              </div>
+                  Watch Video ↗
+                </button>
+              )}
+              {hasYouTubeMusic && (
+                <a
+                  href={track.youtubeMusicUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-mono-tab text-[10px] font-bold tracking-[0.16em] uppercase transition-colors hover:bg-[var(--surface-2)] text-[var(--cream)]"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    border: '1px solid var(--line-2)',
+                  }}
+                >
+                  YouTube Music ↗
+                </a>
+              )}
+              {hasSpotify && (
+                <a
+                  href={track.spotifyUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-mono-tab text-[10px] font-bold tracking-[0.16em] uppercase transition-colors hover:bg-[var(--surface-2)] text-[var(--cream)]"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    border: '1px solid var(--line-2)',
+                  }}
+                >
+                  Spotify
+                  <ExternalLink className="w-3 h-3 text-[var(--acc)]" />
+                </a>
+              )}
             </div>
           </Reveal>
 
-          {/* RIGHT: Transport Bar + Volume/Mute + Ghost Code + 12-Row List */}
-          <Reveal delay={90} className="lg:col-span-7 relative">
-            <div className="kfp-card relative rounded-2xl p-6 sm:p-8 overflow-hidden">
-              {/* Outlined Ghost Code */}
-              <div
-                aria-hidden="true"
-                className="kfp-ghost absolute -top-3 right-5 text-[clamp(5.5rem,11vw,9.5rem)]"
-              >
-                {cueTrack ? cueTrack.code : track.code}
-              </div>
-
-              {/* Transport Bar */}
-              <div
-                className="transport relative z-10 flex flex-col gap-4 pb-6"
-                style={{ borderBottom: '1px solid var(--line)' }}
-              >
-                <div className="flex flex-wrap items-center gap-4">
-                  <div className="flex items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={handlePrev}
-                      aria-label="Previous track"
-                      className="w-10 h-10 rounded-full flex items-center justify-center transition-colors hover:bg-[var(--surface-2)] cursor-pointer"
-                      style={{
-                        border: '1px solid var(--line-2)',
-                        color: 'var(--cream)',
-                      }}
-                    >
-                      <ArrowLeft className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onTogglePlay}
-                      aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
-                      className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
-                      style={{
-                        backgroundColor: 'var(--acc)',
-                        color: 'var(--ink)',
-                      }}
-                    >
-                      {isPlaying ? (
-                        <Pause className="w-5 h-5 fill-current" />
-                      ) : (
-                        <Play className="w-5 h-5 fill-current ml-0.5" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleNext}
-                      aria-label="Next track"
-                      className="w-10 h-10 rounded-full flex items-center justify-center transition-colors hover:bg-[var(--surface-2)] cursor-pointer"
-                      style={{
-                        border: '1px solid var(--line-2)',
-                        color: 'var(--cream)',
-                      }}
-                    >
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  {/* Live Deck Status / Hover CUE Preview */}
-                  <div className="transport__info flex-1 min-w-[200px]">
-                    <div className="flex items-center gap-2.5 mb-1">
-                      <div className="flex items-end gap-[3px] h-4 shrink-0" aria-hidden="true">
-                        {[0, 140, 290, 90, 220].map((d, i) => (
-                          <span
-                            key={i}
-                            className={`w-[3px] rounded-full kfp-eq-bar ${
-                              !isPlaying ? 'kfp-eq-paused' : ''
-                            }`}
-                            style={{
-                              height: i % 2 === 0 ? '100%' : '68%',
-                              backgroundColor: cueTrack ? 'var(--cream)' : 'var(--acc)',
-                              animationDelay: `${d}ms`,
-                            }}
-                          />
-                        ))}
-                      </div>
-                      <span
-                        className="transport__title font-mono-tab text-[11px] font-bold tracking-[0.14em] uppercase"
-                        style={{ color: cueTrack ? 'var(--acc)' : 'var(--cream)' }}
-                      >
-                        {cueTrack
-                          ? `CUE · ${cueTrack.code} · ${cueTrack.title}`
-                          : `${isPlaying ? 'NOW PLAYING' : 'PAUSED'} · ${track.code} · ${track.title}`}
-                      </span>
-                    </div>
-                    <div className="font-mono-tab text-[10px] tracking-[0.1em] uppercase text-[var(--faint)]">
-                      {cueTrack
-                        ? `Click to play ${cueTrack.code} · ${cueTrack.artist}`
-                        : `${formatTimeSec(elapsedSec)} / ${formatTimeSec(durationSec)} · ${track.meta}`}
-                    </div>
-                  </div>
-
-                  {/* Mute & Volume Control */}
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={onToggleMute}
-                      aria-label={muted ? 'Unmute studio audio' : 'Mute studio audio'}
-                      className="w-9 h-9 rounded-full flex items-center justify-center transition-colors hover:bg-[var(--surface-2)] cursor-pointer"
-                      style={{
-                        border: '1px solid var(--line-2)',
-                        color: muted ? 'var(--faint)' : 'var(--cream)',
-                      }}
-                    >
-                      {muted || volume === 0 ? (
-                        <VolumeX className="w-4 h-4" />
-                      ) : (
-                        <Volume2 className="w-4 h-4" />
-                      )}
-                    </button>
-                    <input
-                      type="range"
-                      min={0}
-                      max={1}
-                      step={0.01}
-                      value={muted ? 0 : volume}
-                      onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
-                      aria-label="Audio volume"
-                      className="w-20 h-1 rounded-full cursor-pointer accent-[var(--acc)]"
-                    />
-                  </div>
-                </div>
-
-                {/* Clickable Seek Bar + Test Local MP3 Pill */}
-                <div className="flex flex-wrap items-center gap-4">
-                  <div className="flex items-center gap-2.5 flex-1 min-w-[200px]">
-                    <span className="font-mono-tab text-[10px] text-[var(--faint)] w-9 shrink-0">
-                      {formatTimeSec(elapsedSec)}
-                    </span>
-                    <div
-                      role="slider"
-                      tabIndex={0}
-                      aria-label="Seek track position"
-                      aria-valuemin={0}
-                      aria-valuemax={Math.round(durationSec)}
-                      aria-valuenow={Math.round(elapsedSec)}
-                      onClick={handleSeekClick}
-                      onKeyDown={(e) => {
-                        if (e.key === 'ArrowRight') onSeek(Math.min(durationSec, elapsedSec + 5));
-                        if (e.key === 'ArrowLeft') onSeek(Math.max(0, elapsedSec - 5));
-                      }}
-                      className="group relative flex-1 h-4 flex items-center cursor-pointer"
-                    >
-                      <div
-                        className="w-full h-1.5 rounded-full overflow-hidden"
-                        style={{ backgroundColor: 'rgba(245, 237, 216, 0.14)' }}
-                      >
-                        <div
-                          className="h-full rounded-full transition-[width] duration-150 ease-linear"
-                          style={{
-                            width: `${progressPct}%`,
-                            backgroundColor: 'var(--acc)',
-                          }}
-                        />
-                      </div>
-                      <span
-                        aria-hidden="true"
-                        className="absolute w-3 h-3 rounded-full -translate-x-1/2 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity shadow"
-                        style={{
-                          left: `${progressPct}%`,
-                          backgroundColor: '#f5edd8',
-                          border: '2px solid var(--acc)',
-                        }}
-                      />
-                    </div>
-                    <span className="font-mono-tab text-[10px] text-[var(--faint)] w-9 text-right shrink-0">
-                      {formatTimeSec(durationSec)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* 2-Column Side A (A1–A7 Real YouTube Songs) / Side B (B1–B5 Music Craft) */}
-              <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-8 pt-6">
-                <div>
-                  <h3
-                    className="font-mono-tab text-[10px] font-bold tracking-[0.2em] uppercase text-[var(--faint)] pb-2.5"
-                    style={{ borderBottom: '1px solid var(--line)' }}
+          {/* RIGHT: Exact Deck Controls + Large Now Playing + Single 7-Song Lineup */}
+          <Reveal delay={90} className="music-deck-col">
+            {/* Transport + Status Display */}
+            <div className="mb-9">
+              <div className="flex flex-wrap items-center justify-between gap-5 mb-6">
+                <div className="music-controls">
+                  <button
+                    type="button"
+                    onClick={handlePrev}
+                    aria-label="Previous song"
+                    className="music-btn"
                   >
-                    Side A · Top Songs (A1–A7)
-                  </h3>
-                  <ul className="flex flex-col">
-                    {MUSIC_TRACKS.map((item, idx) => renderRow(item, idx))}
-                  </ul>
+                    <ArrowLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onTogglePlay}
+                    aria-label={isPlaying ? 'Pause song' : 'Play song'}
+                    className="music-btn--play"
+                  >
+                    {isPlaying ? (
+                      <Pause className="w-5 h-5 fill-current" />
+                    ) : (
+                      <Play className="w-5 h-5 fill-current ml-0.5" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    aria-label="Next song"
+                    className="music-btn"
+                  >
+                    <ArrowRight className="w-5 h-5" />
+                  </button>
                 </div>
 
-                <div className="flex flex-col justify-between gap-5">
-                  <div>
-                    <h3
-                      className="font-mono-tab text-[10px] font-bold tracking-[0.2em] uppercase text-[var(--faint)] pb-2.5"
-                      style={{ borderBottom: '1px solid var(--line)' }}
-                    >
-                      Side B · Music Craft (B1–B5)
-                    </h3>
-                    <ul className="flex flex-col">
-                      {MUSIC_CRAFT_ITEMS.map((item) => {
-                        const selected = selectedCraftCode === item.code;
-                        return (
-                          <li key={item.code}>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setSelectedCraftCode((prev) =>
-                                  prev === item.code ? null : item.code
-                                )
-                              }
-                              className="track-row w-full text-left px-3.5 py-3 flex items-center gap-3 transition-colors cursor-pointer hover:bg-[var(--surface-2)]/60"
-                              style={{
-                                backgroundColor: selected
-                                  ? 'var(--acc-soft)'
-                                  : 'transparent',
-                                color: 'var(--cream)',
-                                borderBottom: '1px solid var(--line)',
-                              }}
-                            >
-                              <span
-                                className="font-mono-tab text-xs font-bold shrink-0"
-                                style={{
-                                  color: selected ? 'var(--acc)' : 'var(--faint)',
-                                }}
-                              >
-                                {item.code}
-                              </span>
-                              <span className="track-row__name flex-1 min-w-0">
-                                <span className="block text-[13px] font-bold leading-snug text-[var(--cream)]">
-                                  {item.title}
-                                </span>
-                                <span className="block text-[11px] leading-snug mt-0.5 text-[var(--faint)] whitespace-normal">
-                                  {item.subtitle}
-                                </span>
-                              </span>
-                              <span className="track-row__meta shrink-0 font-mono-tab text-[10px] text-[var(--faint)]">
-                                {selected ? '−' : '+'}
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-
-                  {/* Subtle Side B Capability Detail Note */}
-                  <div
-                    className="rounded-xl p-4"
+                {/* Mute & Volume */}
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={onToggleMute}
+                    aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+                    className="w-9 h-9 rounded-full flex items-center justify-center transition-colors hover:bg-[var(--surface-2)] cursor-pointer"
                     style={{
-                      backgroundColor: 'var(--well)',
-                      boxShadow: 'inset 0 0 0 1px var(--line)',
+                      border: '1px solid var(--line-2)',
+                      color: muted ? 'var(--faint)' : 'var(--cream)',
                     }}
                   >
-                    <div
-                      className="font-mono-tab text-[9px] font-bold tracking-[0.18em] uppercase mb-1.5"
-                      style={{ color: 'var(--acc)' }}
-                    >
-                      {activeCraft
-                        ? `${activeCraft.code} · ${activeCraft.title}`
-                        : 'Music Production Scope'}
-                    </div>
-                    <p className="text-xs leading-relaxed text-[var(--muted)]">
-                      {activeCraft
-                        ? activeCraft.note
-                        : 'Select any craft discipline above to view production scope.'}
-                    </p>
-                  </div>
+                    {muted || volume === 0 ? (
+                      <VolumeX className="w-4 h-4" />
+                    ) : (
+                      <Volume2 className="w-4 h-4" />
+                    )}
+                  </button>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={muted ? 0 : volume}
+                    onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
+                    aria-label="Audio volume"
+                    className="w-24 h-1 rounded-full cursor-pointer accent-[var(--acc)]"
+                  />
                 </div>
               </div>
+
+              {/* Status Eyebrow */}
+              <div className="music-status">
+                {cueTrack
+                  ? `CUE · ${cueTrack.code}`
+                  : `${isPlaying ? 'NOW PLAYING' : 'PAUSED'} · ${track.code}`}
+              </div>
+
+              {/* Large Now Playing Title */}
+              <div className="music-now-title">{displayTrack.title}</div>
+
+              {/* Artist Subtitle */}
+              <div className="text-sm text-[var(--muted)] mt-1.5">
+                {displayTrack.artist}
+              </div>
+
+              {/* Large Thin Elapsed Timer + Total Length Suffix */}
+              <div className="flex items-baseline gap-2 mt-5 mb-3">
+                <span className="music-timer">
+                  {formatTimeSec(cueTrack ? 25 : elapsedSec)}
+                </span>
+                <span className="music-timer__total">
+                  / {cueTrack ? cueTrack.duration : formatTimeSec(durationSec)}
+                </span>
+              </div>
+
+              {/* Clickable Seek Bar */}
+              <div
+                role="slider"
+                tabIndex={0}
+                aria-label="Seek track position"
+                aria-valuemin={0}
+                aria-valuemax={Math.round(durationSec)}
+                aria-valuenow={Math.round(elapsedSec)}
+                onClick={handleSeekClick}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowRight') {
+                    onSeek(Math.min(durationSec, elapsedSec + 5));
+                  }
+                  if (e.key === 'ArrowLeft') {
+                    onSeek(Math.max(0, elapsedSec - 5));
+                  }
+                }}
+                className="group relative w-full h-4 flex items-center cursor-pointer"
+              >
+                <div
+                  className="w-full h-[2px] rounded-full overflow-hidden"
+                  style={{ backgroundColor: 'rgba(245, 237, 216, 0.16)' }}
+                >
+                  <div
+                    className="h-full rounded-full transition-[width] duration-150 ease-linear"
+                    style={{
+                      width: `${progressPct}%`,
+                      backgroundColor: 'var(--acc)',
+                    }}
+                  />
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="absolute w-3 h-3 rounded-full -translate-x-1/2 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity shadow"
+                  style={{
+                    left: `${progressPct}%`,
+                    backgroundColor: '#f5edd8',
+                    border: '2px solid var(--acc)',
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Single Clean Ordered 7-Song Lineup (TOP SONGS) */}
+            <div>
+              <h3 className="music-list__head">TOP SONGS</h3>
+              <ol className="flex flex-col">
+                {MUSIC_TRACKS.map((item, idx) => {
+                  const active = idx === activeIndex;
+                  return (
+                    <li key={item.code}>
+                      <button
+                        type="button"
+                        onClick={() => onSelectIndex(idx, true)}
+                        onMouseEnter={() => setHoveredIdx(idx)}
+                        onMouseLeave={() => setHoveredIdx(null)}
+                        className={`music-row ${active ? 'is-active' : ''}`}
+                      >
+                        {active && (
+                          <span
+                            aria-hidden="true"
+                            className="music-row__fill"
+                            style={{ width: `${progressPct}%` }}
+                          />
+                        )}
+                        <span className="music-row__num">{item.code}</span>
+                        <span className="music-row__title">{item.title}</span>
+                        <span className="music-row__meta">
+                          {active && isPlaying ? (
+                            <Play className="w-3.5 h-3.5 fill-current" />
+                          ) : (
+                            `${item.views} · ${item.duration}`
+                          )}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
             </div>
           </Reveal>
         </div>
 
         {/* Bottom Streaming Tags + Book a Music Video CTA */}
         <Reveal
-          className="mt-10 pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          className="mt-12 pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           delay={120}
         >
           <div className="flex flex-wrap items-center gap-2">

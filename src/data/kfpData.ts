@@ -17,14 +17,26 @@ export const MEDIA_ASSETS = {
   // Hero Cover Artwork (recommended: 1600×1800 / portrait full-bleed)
   heroCover: '/src/assets/images/hero_kashmir_twilight_1798663189699.jpg',
 
-  // Section 01 · Music Release Covers (verified YouTube HD/HQ thumbnails — swap anytime)
-  musicCoverA1: 'https://i.ytimg.com/vi/KOcOk9qzWAQ/hqdefault.jpg',
-  musicCoverA2: 'https://i.ytimg.com/vi/aPR0cuCN3EM/hqdefault.jpg',
-  musicCoverA3: 'https://i.ytimg.com/vi/qjpQnoN00GI/hqdefault.jpg',
-  musicCoverA4: 'https://i.ytimg.com/vi/NiLGi2JsQug/hqdefault.jpg',
-  musicCoverA5: 'https://i.ytimg.com/vi/5QHBg73mYNY/hqdefault.jpg',
-  musicCoverA6: 'https://i.ytimg.com/vi/awxoktUoS5M/hqdefault.jpg',
-  musicCoverA7: 'https://i.ytimg.com/vi/dDTYFnVCsSo/hqdefault.jpg',
+  // Section 01 · Custom Song Posters (drop crisp 1000×1000+ local path or HTTPS URL)
+  // Leave '' to automatically use YouTube maxresdefault.jpg -> sddefault.jpg -> hqdefault.jpg.
+  songPosters: {
+    track01: '', // Pyaar Di Drift
+    track02: '', // Aakhri Hadd
+    track03: '', // Tu Meri Heer
+    track04: '', // Tu Mera Mehboob Hai
+    track05: '', // Attitude
+    track06: '', // NAAZ
+    track07: '', // Nigaah Tujh Par
+  },
+
+  // Section 01 · Music Release Covers (verified YouTube HD thumbnails — swap anytime)
+  musicCoverA1: 'https://i.ytimg.com/vi/KOcOk9qzWAQ/maxresdefault.jpg',
+  musicCoverA2: 'https://i.ytimg.com/vi/aPR0cuCN3EM/maxresdefault.jpg',
+  musicCoverA3: 'https://i.ytimg.com/vi/qjpQnoN00GI/maxresdefault.jpg',
+  musicCoverA4: 'https://i.ytimg.com/vi/NiLGi2JsQug/maxresdefault.jpg',
+  musicCoverA5: 'https://i.ytimg.com/vi/5QHBg73mYNY/maxresdefault.jpg',
+  musicCoverA6: 'https://i.ytimg.com/vi/awxoktUoS5M/maxresdefault.jpg',
+  musicCoverA7: 'https://i.ytimg.com/vi/dDTYFnVCsSo/maxresdefault.jpg',
 
   // Section 02 · Music Journey Images (recommended: 1280×800 / 16:10)
   journeyImg01: '/src/assets/images/music_sleeve_romantic_1798663190798.jpg',
@@ -155,11 +167,13 @@ export interface MusicTrack {
   subtitle: string;
   artist: string;
   meta: string;
+  views: string;
   duration: string;
   durationSec: number;
   note: string;
   badge: string;
   image: string;
+  customPoster?: string;
   slotCode: string;
   filter: string;
   youtubeId?: string;
@@ -179,18 +193,20 @@ export interface MusicCraftItem {
 
 export const MUSIC_TRACKS: MusicTrack[] = [
   {
-    code: 'A1',
+    code: '01',
     side: 'A',
     title: 'Pyaar Di Drift',
     subtitle: 'Nakash Aziz ft. Prateek Gandhi · 1.1M Views',
     artist: 'Nakash Aziz ft. Prateek Gandhi',
     meta: '1.1M Views · Dir. Aman Prajapat',
+    views: '1.1M',
     duration: '3:15',
     durationSec: 195,
     badge: '1.1M Views',
     note: 'Lead track from the official Kishore Film Productions YouTube channel. Sung by Nakash Aziz featuring Prateek Gandhi, directed by Aman Prajapat.',
     image: MEDIA_ASSETS.musicCoverA1,
-    slotCode: 'COVER A1 · YT',
+    customPoster: MEDIA_ASSETS.songPosters.track01,
+    slotCode: 'COVER 01',
     filter: 'contrast(1.06) brightness(0.94) saturate(0.96)',
     youtubeId: 'KOcOk9qzWAQ',
     youtubeUrl: 'https://www.youtube.com/watch?v=KOcOk9qzWAQ',
@@ -199,18 +215,20 @@ export const MUSIC_TRACKS: MusicTrack[] = [
     spotifyUrl: '',
   },
   {
-    code: 'A2',
+    code: '02',
     side: 'A',
     title: 'Aakhri Hadd',
     subtitle: 'Madhur Sharma & Anjana Ankur Singh · 369K Views',
     artist: 'Madhur Sharma & Anjana Ankur Singh',
     meta: '369K Views · Taher Shabbir, Raviraa Bhardwaj',
+    views: '369K',
     duration: '3:15',
     durationSec: 195,
     badge: '369K Views',
     note: 'Soulful full-length release by Madhur Sharma & Anjana Ankur Singh featuring Taher Shabbir and Raviraa Bhardwaj.',
     image: MEDIA_ASSETS.musicCoverA2,
-    slotCode: 'COVER A2 · YT',
+    customPoster: MEDIA_ASSETS.songPosters.track02,
+    slotCode: 'COVER 02',
     filter: 'contrast(1.06) brightness(0.92) saturate(0.92)',
     youtubeId: 'aPR0cuCN3EM',
     youtubeUrl: 'https://www.youtube.com/watch?v=aPR0cuCN3EM',
@@ -219,18 +237,20 @@ export const MUSIC_TRACKS: MusicTrack[] = [
     spotifyUrl: '',
   },
   {
-    code: 'A3',
+    code: '03',
     side: 'A',
     title: 'Tu Meri Heer',
     subtitle: 'Abhishek Tiwari · Shikha Verma · 187K Views',
     artist: 'Abhishek Tiwari · Shikha Verma',
     meta: '187K Views · Irshad Miran',
+    views: '187K',
     duration: '5:01',
     durationSec: 301,
     badge: '187K Views',
     note: 'Expansive romantic single featuring Abhishek Tiwari, Shikha Verma, and Irshad Miran. Full 5-minute official audio & visual release.',
     image: MEDIA_ASSETS.musicCoverA3,
-    slotCode: 'COVER A3 · YT',
+    customPoster: MEDIA_ASSETS.songPosters.track03,
+    slotCode: 'COVER 03',
     filter: 'contrast(1.05) brightness(0.92) saturate(0.94)',
     youtubeId: 'qjpQnoN00GI',
     youtubeUrl: 'https://www.youtube.com/watch?v=qjpQnoN00GI',
@@ -239,18 +259,20 @@ export const MUSIC_TRACKS: MusicTrack[] = [
     spotifyUrl: '',
   },
   {
-    code: 'A4',
+    code: '04',
     side: 'A',
     title: 'Tu Mera Mehboob Hai',
     subtitle: 'Anjana Ankur Singh ft. Shariq Shez · 64K Views',
     artist: 'Anjana Ankur Singh ft. Shariq Shez',
     meta: '64K Views · Full Song',
+    views: '64K',
     duration: '3:11',
     durationSec: 191,
     badge: '64K Views',
     note: 'Full song released under Kishore Film Productions featuring Anjana Ankur Singh and Shariq Shez.',
     image: MEDIA_ASSETS.musicCoverA4,
-    slotCode: 'COVER A4 · YT',
+    customPoster: MEDIA_ASSETS.songPosters.track04,
+    slotCode: 'COVER 04',
     filter: 'contrast(1.06) brightness(0.92) saturate(0.94)',
     youtubeId: 'NiLGi2JsQug',
     youtubeUrl: 'https://www.youtube.com/watch?v=NiLGi2JsQug',
@@ -259,18 +281,20 @@ export const MUSIC_TRACKS: MusicTrack[] = [
     spotifyUrl: '',
   },
   {
-    code: 'A5',
+    code: '05',
     side: 'A',
     title: 'Attitude',
     subtitle: 'Reyen Eyes ft. Nita Shilimkar · 19K Views',
     artist: 'Reyen Eyes ft. Nita Shilimkar',
     meta: '19K Views · Punjabi Party Song',
+    views: '19K',
     duration: '3:06',
     durationSec: 186,
     badge: '19K Views',
     note: 'High-energy Punjabi party song performed by Reyen Eyes featuring Nita Shilimkar.',
     image: MEDIA_ASSETS.musicCoverA5,
-    slotCode: 'COVER A5 · YT',
+    customPoster: MEDIA_ASSETS.songPosters.track05,
+    slotCode: 'COVER 05',
     filter: 'contrast(1.08) brightness(0.9) saturate(0.96)',
     youtubeId: '5QHBg73mYNY',
     youtubeUrl: 'https://www.youtube.com/watch?v=5QHBg73mYNY',
@@ -279,18 +303,20 @@ export const MUSIC_TRACKS: MusicTrack[] = [
     spotifyUrl: '',
   },
   {
-    code: 'A6',
+    code: '06',
     side: 'A',
     title: 'NAAZ',
     subtitle: 'Shivangi Bhayana & Anjana Ankur · 17K Views',
     artist: 'Shivangi Bhayana & Anjana Ankur',
     meta: '17K Views · Twinkle Vasisht, Manish Rana',
+    views: '17K',
     duration: '3:41',
     durationSec: 221,
     badge: '17K Views',
     note: 'Contemporary melodic single by Shivangi Bhayana & Anjana Ankur featuring Twinkle Vasisht and Manish Rana.',
     image: MEDIA_ASSETS.musicCoverA6,
-    slotCode: 'COVER A6 · YT',
+    customPoster: MEDIA_ASSETS.songPosters.track06,
+    slotCode: 'COVER 06',
     filter: 'contrast(1.06) brightness(0.92) saturate(0.92)',
     youtubeId: 'awxoktUoS5M',
     youtubeUrl: 'https://www.youtube.com/watch?v=awxoktUoS5M',
@@ -299,18 +325,20 @@ export const MUSIC_TRACKS: MusicTrack[] = [
     spotifyUrl: '',
   },
   {
-    code: 'A7',
+    code: '07',
     side: 'A',
     title: 'Nigaah Tujh Par',
     subtitle: 'Jubin Nautiyal & Anjana Ankur Singh · 10K Views',
     artist: 'Jubin Nautiyal & Anjana Ankur Singh',
     meta: '10K Views · Full Song',
+    views: '10K',
     duration: '3:29',
     durationSec: 209,
     badge: '10K Views',
     note: 'Full romantic song sung by Jubin Nautiyal & Anjana Ankur Singh from the official Kishore Film Productions catalogue.',
     image: MEDIA_ASSETS.musicCoverA7,
-    slotCode: 'COVER A7 · YT',
+    customPoster: MEDIA_ASSETS.songPosters.track07,
+    slotCode: 'COVER 07',
     filter: 'contrast(1.06) brightness(0.92) saturate(0.94)',
     youtubeId: 'dDTYFnVCsSo',
     youtubeUrl: 'https://www.youtube.com/watch?v=dDTYFnVCsSo',

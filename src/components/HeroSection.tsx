@@ -294,15 +294,15 @@ export function HeroSection({
                 fill="#121110"
                 style={{
                   fontFamily: 'Montserrat, sans-serif',
-                  fontSize: '8.4px',
+                  fontSize: isPlaying ? '8px' : '8.5px',
                   fontWeight: 800,
-                  letterSpacing: '0.13em',
+                  letterSpacing: isPlaying ? '0.115em' : '0.145em',
                 }}
               >
                 <textPath href="#heroBadgeMobile" startOffset="0%">
                   {isPlaying
-                    ? 'NOW PLAYING · PYAAR DI DRIFT · '
-                    : 'PLAY PYAAR DI DRIFT · LISTEN · '}
+                    ? 'PAUSE THE SONG · PAUSE THE SONG · '
+                    : 'PLAY THE SONG · PLAY THE SONG · '}
                 </textPath>
               </text>
             </svg>
@@ -353,15 +353,15 @@ export function HeroSection({
             fill="#121110"
             style={{
               fontFamily: 'Montserrat, sans-serif',
-              fontSize: '8.3px',
+              fontSize: isPlaying ? '8px' : '8.5px',
               fontWeight: 800,
-              letterSpacing: '0.135em',
+              letterSpacing: isPlaying ? '0.115em' : '0.145em',
             }}
           >
             <textPath href="#heroBadgeDesktop" startOffset="0%">
               {isPlaying
-                ? 'NOW PLAYING · PYAAR DI DRIFT · '
-                : 'PLAY PYAAR DI DRIFT · LISTEN · '}
+                ? 'PAUSE THE SONG · PAUSE THE SONG · '
+                : 'PLAY THE SONG · PLAY THE SONG · '}
             </textPath>
           </text>
         </svg>
@@ -436,7 +436,7 @@ export function HeroSection({
               className="inline-flex items-center gap-1.5 font-mono-tab text-[11px] font-bold tracking-[0.14em] uppercase hover:opacity-80 transition-opacity cursor-pointer"
               style={{ color: 'var(--acc)' }}
             >
-              {isPlaying && activeTrack.code === 'A1' ? 'Pause' : 'Play'}
+              {isPlaying && activeTrack.code === '01' ? 'Pause' : 'Play'}
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

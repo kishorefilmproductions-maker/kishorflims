@@ -97,29 +97,10 @@ export function FilmsStageSection({
         {/* Header */}
         <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
-            <div className="flex items-center gap-3 mb-3">
-              <span
-                className="font-mono-tab text-xs font-bold tracking-[0.2em]"
-                style={{ color: 'var(--acc)' }}
-              >
-                03
-              </span>
-              <span
-                className="w-8 h-px"
-                style={{ backgroundColor: 'var(--acc)' }}
-                aria-hidden="true"
-              />
-              <span className="font-mono-tab text-[11px] font-semibold tracking-[0.2em] uppercase text-[var(--faint)]">
-                35mm Reel
-              </span>
-            </div>
-            <h2>
-              <span className="block kfp-h-thin text-[clamp(2.1rem,4.4vw,3.8rem)]">
-                Music
-              </span>
-              <span className="block kfp-h-black text-[clamp(2.35rem,5vw,4.35rem)]">
-                Teasers<span style={{ color: 'var(--acc)' }}>.</span>
-              </span>
+            <div className="kfp-section-eyebrow">03 · 35mm Reel</div>
+            <h2 className="kfp-h-stack">
+              <span className="block kfp-h-thin">Music</span>
+              <span className="block kfp-h-black">Teasers.</span>
             </h2>
           </div>
 

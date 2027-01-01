@@ -13,7 +13,7 @@ import {
   SpotlightCard,
 } from './data/kfpData';
 import { getTrackDurationSec, studioAudio } from './utils/studioAudio';
-import { ytPlaylistEngine } from './utils/ytPlaylistEngine';
+import { TRACK_START_SEC, ytPlaylistEngine } from './utils/ytPlaylistEngine';
 import { NavbarDrawer } from './components/NavbarDrawer';
 import { HeroSection } from './components/HeroSection';
 import { MusicSection, PlaybackSource } from './components/MusicSection';
@@ -21,6 +21,8 @@ import { MusicJourneySection } from './components/MusicJourneySection';
 import { FilmsStageSection } from './components/FilmsStageSection';
 import { FooterSection } from './components/FooterSection';
 import { FilmsProductionPage } from './pages/FilmsProductionPage';
+import { AboutPage } from './pages/AboutPage';
+import { ContactPage } from './pages/ContactPage';
 import { Reveal } from './components/KfPrimitives';
 import {
   DetailModal,
@@ -47,29 +49,38 @@ export default function App() {
     return 'terracotta';
   });
 
-  const [route, setRoute] = useState<'home' | 'films-production'>(() =>
-    typeof window !== 'undefined' &&
-    window.location.hash.startsWith('#/films-production')
-      ? 'films-production'
-      : 'home'
-  );
+  type AppRoute = 'home' | 'films-production' | 'about' | 'contact';
+
+  const resolveHashRoute = (): AppRoute => {
+    if (typeof window === 'undefined') return 'home';
+    const hash = window.location.hash;
+    if (hash.startsWith('#/films-production')) return 'films-production';
+    if (hash.startsWith('#/about')) return 'about';
+    if (hash.startsWith('#/contact')) return 'contact';
+    return 'home';
+  };
+
+  const [route, setRoute] = useState<AppRoute>(resolveHashRoute);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Sync hash changes (#/ <-> #/films-production)
+  // Sync hash changes (#/ <-> #/films-production <-> #/about <-> #/contact)
   useEffect(() => {
     const syncHash = () => {
-      setRoute(
-        window.location.hash.startsWith('#/films-production')
-          ? 'films-production'
-          : 'home'
-      );
+      setRoute(resolveHashRoute());
     };
     window.addEventListener('hashchange', syncHash);
     return () => window.removeEventListener('hashchange', syncHash);
   }, []);
 
-  const navigateRoute = useCallback((next: 'home' | 'films-production') => {
-    const targetHash = next === 'films-production' ? '#/films-production' : '#/';
+  const navigateRoute = useCallback((next: AppRoute) => {
+    const targetHash =
+      next === 'films-production'
+        ? '#/films-production'
+        : next === 'about'
+          ? '#/about'
+          : next === 'contact'
+            ? '#/contact'
+            : '#/';
     if (window.location.hash !== targetHash) {
       window.location.hash = targetHash;
     }
@@ -79,7 +90,7 @@ export default function App() {
   const [trackIdx, setTrackIdx] = useState(0);
   // Start paused so browser AudioContext resumes cleanly on user gesture
   const [isPlaying, setIsPlaying] = useState(false);
-  const [elapsedSec, setElapsedSec] = useState(0);
+  const [elapsedSec, setElapsedSec] = useState(TRACK_START_SEC);
   const [volume, setVolume] = useState(0.65);
   const [muted, setMuted] = useState(false);
   const [playbackSource, setPlaybackSource] = useState<PlaybackSource>('youtube');
@@ -187,7 +198,7 @@ export default function App() {
         const nextIdx = (trackIdxRef.current + 1) % MUSIC_TRACKS.length;
         const nextTrack = MUSIC_TRACKS[nextIdx];
         setTrackIdx(nextIdx);
-        setElapsedSec(0);
+        setElapsedSec(TRACK_START_SEC);
         setLiveDurationSec(null);
         const nextMp3 = getMp3UrlForIndex(nextIdx);
         if (nextMp3) {
@@ -323,7 +334,7 @@ export default function App() {
         return;
       }
       setTrackIdx(idx);
-      setElapsedSec(0);
+      setElapsedSec(TRACK_START_SEC);
       setLiveDurationSec(null);
       if (autoPlay) {
         playTrackByIndex(idx, true);
@@ -567,6 +578,7 @@ export default function App() {
       {route === 'films-production' ? (
         <FilmsProductionPage
           onBackToMusic={() => navigateRoute('home')}
+          onNavigateRoute={navigateRoute}
           onWatchTab={handleWatchTab}
           onOpenProfile={handleOpenCompanyProfile}
           onEnquire={openEnquiry}
@@ -574,6 +586,19 @@ export default function App() {
           onDownloadProfile={() =>
             showToast('Company Profile deck available via Enquiry.')
           }
+          onToast={showToast}
+        />
+      ) : route === 'about' ? (
+        <AboutPage
+          onNavigateRoute={navigateRoute}
+          onOpenEnquiry={openEnquiry}
+          onOpenProfile={handleOpenCompanyProfile}
+          onToast={showToast}
+        />
+      ) : route === 'contact' ? (
+        <ContactPage
+          onNavigateRoute={navigateRoute}
+          onOpenEnquiry={openEnquiry}
           onToast={showToast}
         />
       ) : (
@@ -653,12 +678,12 @@ export default function App() {
                         </span>
                       </div>
 
-                      <h2 className="mb-6">
-                        <span className="block kfp-h-thin text-[clamp(1.9rem,3.6vw,3rem)]">
+                      <h2 className="kfp-h-stack mb-6">
+                        <span className="block kfp-h-thin">
                           Labels &amp;
                         </span>
-                        <span className="block kfp-h-black text-[clamp(2.1rem,4vw,3.4rem)]">
-                          Bridge<span style={{ color: 'var(--acc)' }}>.</span>
+                        <span className="block kfp-h-black">
+                          Bridge.
                         </span>
                       </h2>
 

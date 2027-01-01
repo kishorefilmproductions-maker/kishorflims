@@ -11,8 +11,12 @@ interface YtPlayerInstance {
   playVideo: () => void;
   pauseVideo: () => void;
   stopVideo: () => void;
-  loadVideoById: (videoId: string) => void;
-  cueVideoById: (videoId: string) => void;
+  loadVideoById: (
+    videoOrOpts: string | { videoId: string; startSeconds?: number }
+  ) => void;
+  cueVideoById: (
+    videoOrOpts: string | { videoId: string; startSeconds?: number }
+  ) => void;
   seekTo: (seconds: number, allowSeekAhead?: boolean) => void;
   getCurrentTime: () => number;
   getDuration: () => number;
@@ -55,6 +59,7 @@ declare global {
 }
 
 const MOUNT_ID = 'kfp-yt-audio-host';
+export const TRACK_START_SEC = 25;
 
 class YtPlaylistEngine {
   private player: YtPlayerInstance | null = null;
@@ -65,6 +70,7 @@ class YtPlaylistEngine {
   private desiredVolume = 65; // 0..100
   private desiredMuted = false;
   private pollTimer: number | null = null;
+  private hasStartedCurrent = false;
 
   private pendingAction: {
     type: 'play' | 'loadAndPlay' | 'cue';
@@ -101,6 +107,7 @@ class YtPlaylistEngine {
       return;
     }
     this.currentVideoId = initialVideoId;
+    this.hasStartedCurrent = false;
     this.ensureMountNode();
 
     if (window.YT && window.YT.Player) {
@@ -173,6 +180,7 @@ class YtPlaylistEngine {
           modestbranding: 1,
           playsinline: 1,
           rel: 0,
+          start: TRACK_START_SEC,
           enablejsapi: 1,
           origin: window.location.origin,
         },
@@ -206,6 +214,7 @@ class YtPlaylistEngine {
               this.onStateCb?.('buffering');
             } else if (e.data === PS.ENDED) {
               this.stopPolling();
+              this.hasStartedCurrent = false;
               this.onStateCb?.('ended');
               this.onEndedCb?.();
             }
@@ -277,8 +286,14 @@ class YtPlaylistEngine {
     try {
       if (targetId !== this.currentVideoId) {
         this.currentVideoId = targetId;
-        this.player.loadVideoById(targetId);
+        this.hasStartedCurrent = true;
+        this.player.loadVideoById({ videoId: targetId, startSeconds: TRACK_START_SEC });
       } else {
+        const cur = this.player.getCurrentTime?.() ?? 0;
+        if (!this.hasStartedCurrent || cur < 2) {
+          this.hasStartedCurrent = true;
+          this.player.seekTo(TRACK_START_SEC, true);
+        }
         this.player.playVideo();
       }
       this.startPolling();
@@ -290,6 +305,7 @@ class YtPlaylistEngine {
   public loadAndPlay(videoId: string): void {
     if (!videoId) return;
     this.currentVideoId = videoId;
+    this.hasStartedCurrent = true;
 
     if (!this.player || !this.ready) {
       this.pendingAction = { type: 'loadAndPlay', videoId };
@@ -299,7 +315,7 @@ class YtPlaylistEngine {
 
     this.applyAudioPrefs();
     try {
-      this.player.loadVideoById(videoId);
+      this.player.loadVideoById({ videoId, startSeconds: TRACK_START_SEC });
       this.startPolling();
     } catch {
       this.onErrorCb?.(-3);
@@ -309,6 +325,7 @@ class YtPlaylistEngine {
   public cue(videoId: string): void {
     if (!videoId) return;
     this.currentVideoId = videoId;
+    this.hasStartedCurrent = false;
 
     if (!this.player || !this.ready) {
       this.pendingAction = { type: 'cue', videoId };
@@ -317,7 +334,7 @@ class YtPlaylistEngine {
     }
 
     try {
-      this.player.cueVideoById(videoId);
+      this.player.cueVideoById({ videoId, startSeconds: TRACK_START_SEC });
     } catch {
       // ignore
     }
@@ -340,6 +357,7 @@ class YtPlaylistEngine {
     if (!this.player || !this.ready) return;
     try {
       this.player.seekTo(Math.max(0, seconds), true);
+      this.hasStartedCurrent = true;
     } catch {
       // ignore
     }

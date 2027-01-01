@@ -10,9 +10,9 @@ import {
 import { KfCrownMark } from './KfPrimitives';
 
 interface FooterSectionProps {
-  mode?: 'music' | 'films';
+  mode?: 'music' | 'films' | 'about' | 'contact';
   onOpenEnquiry: (preselect?: string) => void;
-  onSwitchRoute?: (next: 'home' | 'films-production') => void;
+  onSwitchRoute?: (next: 'home' | 'films-production' | 'about' | 'contact') => void;
   onToast: (msg: string) => void;
 }
 
@@ -32,6 +32,24 @@ const FILMS_FOOTER_LINKS = [
   { label: 'Awards & Spotlight', href: '#spotlight' },
 ];
 
+const ABOUT_FOOTER_LINKS = [
+  { label: 'About Header', href: '#about-top' },
+  { label: 'Pillars', href: '#pillars' },
+  { label: 'Timeline', href: '#story' },
+  { label: 'Leadership', href: '#leadership' },
+  { label: 'In Numbers', href: '#numbers' },
+  { label: 'Honours', href: '#honours' },
+  { label: 'Connect', href: '#connect' },
+];
+
+const CONTACT_FOOTER_LINKS = [
+  { label: 'Contact Header', href: '#contact-top' },
+  { label: 'Routing', href: '#who' },
+  { label: 'Write To Us', href: '#write' },
+  { label: 'Find Us', href: '#find' },
+  { label: 'Follow Along', href: '#follow' },
+];
+
 export function FooterSection({
   mode = 'music',
   onOpenEnquiry,
@@ -40,10 +58,25 @@ export function FooterSection({
 }: FooterSectionProps) {
   const [email, setEmail] = useState('');
   const isFilms = mode === 'films';
+  const isAbout = mode === 'about';
+  const isContact = mode === 'contact';
 
-  const marqueeItems = isFilms ? FILMS_MARQUEE_ITEMS : MUSIC_MARQUEE_ITEMS;
-  const exploreLinks = isFilms ? FILMS_FOOTER_LINKS : MUSIC_FOOTER_LINKS;
-  const watermarkText = isFilms ? 'CINEMA' : 'MUSIC';
+  const marqueeItems =
+    isFilms || isAbout || isContact ? FILMS_MARQUEE_ITEMS : MUSIC_MARQUEE_ITEMS;
+  const exploreLinks = isFilms
+    ? FILMS_FOOTER_LINKS
+    : isAbout
+      ? ABOUT_FOOTER_LINKS
+      : isContact
+        ? CONTACT_FOOTER_LINKS
+        : MUSIC_FOOTER_LINKS;
+  const watermarkText = isFilms
+    ? 'CINEMA'
+    : isAbout
+      ? 'ABOUT'
+      : isContact
+        ? 'CONTACT'
+        : 'MUSIC';
 
   const handleQuickConnect = (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,22 +136,30 @@ export function FooterSection({
           {/* LEFT COLUMN */}
           <div className="lg:col-span-8 flex flex-col gap-12">
             <div>
-              <div className="flex items-center gap-3 mb-4">
+              <div className="flex items-center gap-3">
                 <KfCrownMark />
-                <span
-                  className="font-mono-tab text-[11px] font-bold tracking-[0.2em] uppercase"
-                  style={{ color: 'var(--acc)' }}
-                >
-                  07 · Contact &amp; Collaborations
+                <span className="kfp-section-eyebrow">
+                  Contact &amp; Collaborations
                 </span>
               </div>
-              <h2 className="mb-8">
-                <span className="block kfp-h-thin text-[clamp(2.3rem,5.2vw,4.5rem)]">
-                  {isFilms ? "Let's Create" : "Let's Produce"}
+              <h2 className="kfp-h-stack mb-8">
+                <span className="block kfp-h-thin">
+                  {isFilms
+                    ? "Let's Create"
+                    : isAbout
+                      ? "Let's Build"
+                      : isContact
+                        ? "Let's Start"
+                        : "Let's Produce"}
                 </span>
-                <span className="block kfp-h-black text-[clamp(2.55rem,5.8vw,5rem)]">
-                  {isFilms ? 'Cinema' : 'Music'}
-                  <span style={{ color: 'var(--acc)' }}>.</span>
+                <span className="block kfp-h-black">
+                  {isFilms
+                    ? 'Cinema.'
+                    : isAbout
+                      ? 'Legacy.'
+                      : isContact
+                        ? 'Talking.'
+                        : 'Music.'}
                 </span>
               </h2>
 
@@ -160,7 +201,13 @@ export function FooterSection({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-10">
               <div>
                 <h3 className="font-mono-tab text-[10px] font-bold tracking-[0.22em] uppercase text-[var(--faint)] mb-4">
-                  {isFilms ? 'Films & Studio' : 'Music'}
+                  {isFilms
+                    ? 'Films & Studio'
+                    : isAbout
+                      ? 'About Studio'
+                      : isContact
+                        ? 'Contact Desk'
+                        : 'Music'}
                 </h3>
                 <ul className="space-y-2.5 text-sm">
                   {exploreLinks.map((item) => (
@@ -178,19 +225,47 @@ export function FooterSection({
                     </li>
                   ))}
                   {onSwitchRoute && (
-                    <li className="pt-1">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onSwitchRoute(isFilms ? 'home' : 'films-production')
-                        }
-                        className="font-bold hover:opacity-80 transition-opacity cursor-pointer"
-                        style={{ color: 'var(--acc)' }}
-                      >
-                        {isFilms
-                          ? 'Switch to Music →'
-                          : 'Explore Films & Production →'}
-                      </button>
+                    <li className="pt-1 flex flex-col items-start gap-2">
+                      {mode !== 'music' && (
+                        <button
+                          type="button"
+                          onClick={() => onSwitchRoute('home')}
+                          className="font-bold hover:opacity-80 transition-opacity cursor-pointer"
+                          style={{ color: 'var(--acc)' }}
+                        >
+                          Music Home →
+                        </button>
+                      )}
+                      {mode !== 'films' && (
+                        <button
+                          type="button"
+                          onClick={() => onSwitchRoute('films-production')}
+                          className="font-bold hover:opacity-80 transition-opacity cursor-pointer"
+                          style={{ color: 'var(--acc)' }}
+                        >
+                          Films &amp; Production →
+                        </button>
+                      )}
+                      {mode !== 'about' && (
+                        <button
+                          type="button"
+                          onClick={() => onSwitchRoute('about')}
+                          className="font-bold hover:opacity-80 transition-opacity cursor-pointer"
+                          style={{ color: 'var(--acc)' }}
+                        >
+                          About Us →
+                        </button>
+                      )}
+                      {mode !== 'contact' && (
+                        <button
+                          type="button"
+                          onClick={() => onSwitchRoute('contact')}
+                          className="font-bold hover:opacity-80 transition-opacity cursor-pointer"
+                          style={{ color: 'var(--acc)' }}
+                        >
+                          Contact Page →
+                        </button>
+                      )}
                     </li>
                   )}
                 </ul>
@@ -198,7 +273,7 @@ export function FooterSection({
 
               <div>
                 <h3 className="font-mono-tab text-[10px] font-bold tracking-[0.22em] uppercase text-[var(--faint)] mb-4">
-                  {isFilms ? 'Platforms' : 'Listen & Watch'}
+                  {isFilms || isAbout || isContact ? 'Platforms' : 'Listen & Watch'}
                 </h3>
                 <ul className="space-y-2.5 text-sm mb-5">
                   {SEEN_ON_PLATFORMS.map((p) => (
@@ -262,7 +337,9 @@ export function FooterSection({
                       onOpenEnquiry(
                         isFilms
                           ? 'Films & Production Enquiry'
-                          : 'Music Video Enquiry'
+                          : isAbout
+                            ? 'Studio & Partnership Enquiry'
+                            : 'Music Video Enquiry'
                       )
                     }
                     className="inline-flex items-center gap-1.5 font-mono-tab text-[11px] font-bold tracking-[0.14em] uppercase hover:opacity-80 transition-opacity cursor-pointer"
@@ -291,17 +368,25 @@ export function FooterSection({
                   className="font-mono-tab text-[10px] font-bold tracking-[0.2em] uppercase mb-2.5"
                   style={{ color: 'var(--acc)' }}
                 >
-                  {isFilms ? 'Production Enquiries' : 'Music & Label Desk'}
+                  {isFilms
+                    ? 'Production Enquiries'
+                    : isAbout
+                      ? 'Studio & Partnerships'
+                      : 'Music & Label Desk'}
                 </div>
                 <h3 className="text-2xl font-black uppercase tracking-tight text-[var(--cream)] leading-tight mb-3">
                   {isFilms
                     ? 'Start Your Next Production'
-                    : 'Launch Your Next Release'}
+                    : isAbout
+                      ? 'Write the Next Chapter'
+                      : 'Launch Your Next Release'}
                 </h3>
                 <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed mb-6">
                   {isFilms
                     ? 'Booking feature films, brand commercials, OTT originals, television shows, and celebrity line production out of Mumbai.'
-                    : 'Producing high-impact music videos, label singles, artist collaborations, and 4K visual rollouts out of Mumbai.'}
+                    : isAbout
+                      ? 'Partner with Kishore Film Productions across feature cinema, commercials, music videos, and line production out of Mumbai.'
+                      : 'Producing high-impact music videos, label singles, artist collaborations, and 4K visual rollouts out of Mumbai.'}
                 </p>
 
                 {/* Highlight Stats inside Card */}
@@ -317,10 +402,14 @@ export function FooterSection({
                     }}
                   >
                     <div className="text-xl font-black text-[var(--cream)]">
-                      {isFilms ? '200+' : '55+'}
+                      {isFilms ? '200+' : isAbout ? '2017' : '55+'}
                     </div>
                     <div className="font-mono-tab text-[9px] uppercase tracking-[0.14em] text-[var(--faint)] mt-0.5">
-                      {isFilms ? 'Ad Shoots' : 'Music Videos'}
+                      {isFilms
+                        ? 'Ad Shoots'
+                        : isAbout
+                          ? 'Established'
+                          : 'Music Videos'}
                     </div>
                   </div>
                   <div
@@ -331,10 +420,10 @@ export function FooterSection({
                     }}
                   >
                     <div className="text-xl font-black text-[var(--cream)]">
-                      {isFilms ? '17' : '1.1M+'}
+                      {isFilms ? '17' : isAbout ? '5' : '1.1M+'}
                     </div>
                     <div className="font-mono-tab text-[9px] uppercase tracking-[0.14em] text-[var(--faint)] mt-0.5">
-                      {isFilms ? 'Services' : 'Top Song'}
+                      {isFilms ? 'Services' : isAbout ? 'Honours' : 'Top Song'}
                     </div>
                   </div>
                 </div>
@@ -344,7 +433,11 @@ export function FooterSection({
                 type="button"
                 onClick={() =>
                   onOpenEnquiry(
-                    isFilms ? 'Films & Production Enquiry' : 'Music Video Enquiry'
+                    isFilms
+                      ? 'Films & Production Enquiry'
+                      : isAbout
+                        ? 'Studio & Partnership Enquiry'
+                        : 'Music Video Enquiry'
                   )
                 }
                 className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs font-bold tracking-[0.14em] uppercase transition-transform hover:-translate-y-0.5 cursor-pointer"
@@ -394,7 +487,17 @@ export function FooterSection({
 
         <button
           type="button"
-          onClick={() => scrollTo(isFilms ? '#films-top' : '#top')}
+          onClick={() =>
+            scrollTo(
+              isFilms
+                ? '#films-top'
+                : isAbout
+                  ? '#about-top'
+                  : isContact
+                    ? '#contact-top'
+                    : '#top'
+            )
+          }
           className="inline-flex items-center gap-2 font-mono-tab text-[10px] font-bold tracking-[0.18em] uppercase text-[var(--cream)] hover:text-[var(--acc)] transition-colors cursor-pointer"
         >
           Back to Top

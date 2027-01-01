@@ -31,29 +31,12 @@ export function PortfolioDeckSection({
         {/* Header */}
         <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
-            <div className="flex items-center gap-3 mb-3">
-              <span
-                className="font-mono-tab text-xs font-bold tracking-[0.2em]"
-                style={{ color: 'var(--acc)' }}
-              >
-                {sectionNum}
-              </span>
-              <span
-                className="w-8 h-px"
-                style={{ backgroundColor: 'var(--acc)' }}
-                aria-hidden="true"
-              />
-              <span className="font-mono-tab text-[11px] font-semibold tracking-[0.2em] uppercase text-[var(--faint)]">
-                Featured Cinema · Film, TV, Ads &amp; OTT
-              </span>
+            <div className="kfp-section-eyebrow">
+              {sectionNum} · Film, TV, Ads &amp; OTT
             </div>
-            <h2>
-              <span className="block kfp-h-thin text-[clamp(2.1rem,4.4vw,3.8rem)]">
-                Featured
-              </span>
-              <span className="block kfp-h-black text-[clamp(2.35rem,5vw,4.35rem)]">
-                Cinema<span style={{ color: 'var(--acc)' }}>.</span>
-              </span>
+            <h2 className="kfp-h-stack">
+              <span className="block kfp-h-thin">Featured</span>
+              <span className="block kfp-h-black">Cinema.</span>
             </h2>
           </div>
 
