@@ -1,542 +1,466 @@
-import React, { useState } from 'react';
-import { ArrowRight, ArrowUp, MapPin } from 'lucide-react';
-import {
-  FILMS_MARQUEE_ITEMS,
-  MEDIA_ASSETS,
-  MUSIC_MARQUEE_ITEMS,
-  SEEN_ON_PLATFORMS,
-  SOCIAL_LINKS,
-} from '../data/kfpData';
+import React, { useRef, useState } from 'react';
+import { ArrowRight, ArrowUp, Check } from 'lucide-react';
 import { KfCrownMark } from './KfPrimitives';
+
+export type FooterRoute =
+  | 'home'
+  | 'films-production'
+  | 'about'
+  | 'awards-gallery'
+  | 'contact';
 
 interface FooterSectionProps {
   mode?: 'music' | 'films' | 'about' | 'awards' | 'contact';
+  pageKey?: FooterRoute;
   onOpenEnquiry: (preselect?: string) => void;
-  onSwitchRoute?: (
-    next: 'home' | 'films-production' | 'about' | 'awards-gallery' | 'contact'
-  ) => void;
+  onSwitchRoute?: (next: FooterRoute) => void;
   onToast: (msg: string) => void;
 }
 
-const MUSIC_FOOTER_LINKS = [
-  { label: 'Home (Vinyl Hero)', href: '#top' },
-  { label: 'Top Songs (7 YT)', href: '#music' },
-  { label: 'Music Journey (8)', href: '#music-journey' },
-  { label: 'Music Teasers (35mm)', href: '#films' },
-  { label: 'Labels & Stats', href: '#music-bridge' },
+const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@kishorefilmproductions';
+
+const MARQUEE_PHRASES = [
+  'PYAAR DI DRIFT · 1.1M VIEWS',
+  'AAKHRI HADD · 369K',
+  'FIRDOUS · FEATURE FILM',
+  'TERE MERE DARMIYAAN · ZEE MUSIC',
+  '200+ AD SHOOTS',
+  '55+ MUSIC VIDEOS',
+  'DADASAHEB PHALKE AWARD 2022 & 2023',
+  'LOT 2025',
+  'MUMBAI, INDIA',
 ];
 
-const FILMS_FOOTER_LINKS = [
-  { label: 'Clapperboard Hero', href: '#films-top' },
-  { label: 'Featured Cinema', href: '#portfolio' },
-  { label: 'Studio & Founders', href: '#about' },
-  { label: 'All 17 Services', href: '#production-services' },
-  { label: 'Awards & Spotlight', href: '#spotlight' },
+const EXPLORE_ITEMS: { label: string; route: FooterRoute; hash: string }[] = [
+  { label: 'Music', route: 'home', hash: '#/' },
+  { label: 'Films', route: 'films-production', hash: '#/films-production' },
+  { label: 'About', route: 'about', hash: '#/about' },
+  { label: 'Awards', route: 'awards-gallery', hash: '#/awards-gallery' },
+  { label: 'Contact', route: 'contact', hash: '#/contact' },
 ];
 
-const ABOUT_FOOTER_LINKS = [
-  { label: 'About Header', href: '#about-top' },
-  { label: 'Pillars', href: '#pillars' },
-  { label: 'Timeline', href: '#story' },
-  { label: 'Leadership', href: '#leadership' },
-  { label: 'In Numbers', href: '#numbers' },
-  { label: 'Honours', href: '#honours' },
-  { label: 'Connect', href: '#connect' },
+const PLATFORM_ITEMS: { label: string; url?: string; note?: string }[] = [
+  { label: 'YouTube ↗', url: YOUTUBE_CHANNEL_URL },
+  { label: 'Zee Music', note: 'Official music label collaborator' },
+  { label: 'Netflix', note: 'OTT & streaming ecosystem' },
+  { label: 'Prime Video', note: 'OTT & streaming ecosystem' },
+  { label: 'ZEE5', note: 'OTT & streaming ecosystem' },
 ];
 
-const AWARDS_FOOTER_LINKS = [
-  { label: 'Spotlight (21:9)', href: '#featured' },
-  { label: 'The Wall (12 Reel)', href: '#wall' },
-  { label: 'By Year (Shelf)', href: '#years' },
-  { label: 'Honours (3D Cards)', href: '#honours' },
+const SNAPSHOT_STATS = [
+  { value: '2017', label: 'EST.' },
+  { value: '200+', label: 'ADS' },
+  { value: '55+', label: 'SONGS' },
+  { value: '13K', label: 'YT' },
 ];
 
-const CONTACT_FOOTER_LINKS = [
-  { label: 'Contact Header', href: '#contact-top' },
-  { label: 'Routing', href: '#who' },
-  { label: 'Write To Us', href: '#write' },
-  { label: 'Find Us', href: '#find' },
-  { label: 'Follow Along', href: '#follow' },
+const SOCIAL_ITEMS: { label: string; url?: string; note?: string }[] = [
+  { label: 'INSTAGRAM', note: '@kishorefilmproductions' },
+  { label: 'YOUTUBE', url: YOUTUBE_CHANNEL_URL },
+  { label: 'FACEBOOK', note: 'Kishore Film Productions' },
+  { label: 'LINKEDIN', note: 'Kishore Film Productions' },
 ];
+
+const MODE_TO_ROUTE: Record<
+  'music' | 'films' | 'about' | 'awards' | 'contact',
+  FooterRoute
+> = {
+  music: 'home',
+  films: 'films-production',
+  about: 'about',
+  awards: 'awards-gallery',
+  contact: 'contact',
+};
+
+const FOOTER_COPY: Record<
+  FooterRoute,
+  {
+    thin: string;
+    black: string;
+    sub: string;
+    word: string;
+    cardTitle: string;
+  }
+> = {
+  home: {
+    thin: "LET'S CREATE",
+    black: 'MUSIC.',
+    sub: 'Soulful melodies, visual stories & label releases from Mumbai.',
+    word: 'SOUNDS',
+    cardTitle: '55+ Music Videos · Zee Music',
+  },
+  'films-production': {
+    thin: "LET'S CREATE",
+    black: 'CINEMA.',
+    sub: 'Feature films, mythological TV, OTT & 200+ commercial shoots.',
+    word: 'CINEMA',
+    cardTitle: 'Films, TV, OTT & Brand Campaigns',
+  },
+  about: {
+    thin: 'BUILT ON',
+    black: 'LEGACY.',
+    sub: 'Honouring a father’s name through storytelling since December 2017.',
+    word: 'LEGACY',
+    cardTitle: 'Est. Dec 2017 · Karishma & Akshat',
+  },
+  'awards-gallery': {
+    thin: 'CRAFTED FOR',
+    black: 'GLORY.',
+    sub: 'Recognised across national honours, ceremonies & industry press.',
+    word: 'HONOUR',
+    cardTitle: 'Phalke 2022–23 · LOT 2025',
+  },
+  contact: {
+    thin: 'START A',
+    black: 'STORY.',
+    sub: 'Open for films, music videos, brand campaigns & partnerships.',
+    word: 'CREATE',
+    cardTitle: 'Mumbai HQ · Pan-India Units',
+  },
+};
+
+const EMAIL_RE = /.+@.+\..+/;
 
 export function FooterSection({
-  mode = 'music',
+  mode,
+  pageKey,
   onOpenEnquiry,
   onSwitchRoute,
   onToast,
 }: FooterSectionProps) {
+  const footerRef = useRef<HTMLElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
   const [email, setEmail] = useState('');
-  const isFilms = mode === 'films';
-  const isAbout = mode === 'about';
-  const isAwards = mode === 'awards';
-  const isContact = mode === 'contact';
+  const [invalid, setInvalid] = useState(false);
+  const [subscribedEmail, setSubscribedEmail] = useState<string | null>(null);
 
-  const marqueeItems =
-    isFilms || isAbout || isAwards || isContact
-      ? FILMS_MARQUEE_ITEMS
-      : MUSIC_MARQUEE_ITEMS;
-  const exploreLinks = isFilms
-    ? FILMS_FOOTER_LINKS
-    : isAbout
-      ? ABOUT_FOOTER_LINKS
-      : isAwards
-        ? AWARDS_FOOTER_LINKS
-        : isContact
-          ? CONTACT_FOOTER_LINKS
-          : MUSIC_FOOTER_LINKS;
-  const watermarkText = isFilms
-    ? 'CINEMA'
-    : isAbout
-      ? 'ABOUT'
-      : isAwards
-        ? 'HONOURS'
-        : isContact
-          ? 'CONTACT'
-          : 'MUSIC';
+  const activeKey: FooterRoute = pageKey ?? (mode ? MODE_TO_ROUTE[mode] : 'home');
+  const copy = FOOTER_COPY[activeKey];
 
-  const handleQuickConnect = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = email.trim();
-    if (!cleaned || !cleaned.includes('@')) {
-      onToast('Please enter a valid email address to connect.');
-      return;
-    }
-    onToast('Thank you — our Mumbai desk will connect shortly.');
-    setEmail('');
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    const el = footerRef.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = el.getBoundingClientRect();
+    const half = 230 * (rect.width >= 1100 ? rect.width / 1440 : 1);
+    el.classList.add('is-following');
+    el.style.setProperty(
+      '--spot',
+      `${Math.round(e.clientX - rect.left - half)}px ${Math.round(e.clientY - rect.top - half)}px`
+    );
   };
 
-  const scrollTo = (href: string) => {
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const handleMouseLeave = () => {
+    const el = footerRef.current;
+    if (!el) return;
+    el.classList.remove('is-following');
+    el.style.removeProperty('--spot');
+  };
+
+  const handleRoute = (
+    e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
+    route: FooterRoute,
+    hash: string
+  ) => {
+    if (onSwitchRoute) {
+      e.preventDefault();
+      onSwitchRoute(route);
+    } else {
+      window.location.hash = hash;
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = email.trim();
+    if (!EMAIL_RE.test(cleaned)) {
+      setInvalid(true);
+      setEmail('');
+      inputRef.current?.focus();
+      return;
+    }
+    setInvalid(false);
+    setSubscribedEmail(cleaned);
+    setEmail('');
+    onToast('Subscribed to Kishore Film Productions updates.');
+  };
+
+  const handleUndo = () => {
+    setSubscribedEmail(null);
+    setInvalid(false);
+    window.setTimeout(() => inputRef.current?.focus(), 40);
+  };
+
+  const handleBackToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleEnquire = () => {
+    if (onSwitchRoute) {
+      onSwitchRoute('contact');
+    } else {
+      onOpenEnquiry('Studio Enquiry');
+    }
   };
 
   return (
     <footer
       id="contact"
-      className="relative overflow-hidden pt-20 sm:pt-28"
-      style={{
-        backgroundColor: 'var(--well)',
-        color: 'var(--cream)',
-        borderTop: '1px solid var(--line)',
-      }}
+      ref={footerRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="kfp-footer"
     >
-      {/* Subtle Monochrome Backdrop Spotlight */}
-      {MEDIA_ASSETS.heroCover && (
-        <div
-          aria-hidden="true"
-          className="kfp-foot-drift pointer-events-none absolute inset-0 opacity-[0.09] bg-cover bg-center grayscale"
-          style={{
-            backgroundImage: `url(${MEDIA_ASSETS.heroCover})`,
-            maskImage:
-              'radial-gradient(ellipse 68% 68% at 50% 42%, black 20%, transparent 80%)',
-            WebkitMaskImage:
-              'radial-gradient(ellipse 68% 68% at 50% 42%, black 20%, transparent 80%)',
-          }}
-        />
-      )}
-
-      {/* Architectural Outlined Watermark */}
-      <div
-        aria-hidden="true"
-        className="kfp-ghost pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 text-[clamp(5.5rem,19vw,17rem)] tracking-[0.06em] whitespace-nowrap opacity-60"
-      >
-        {watermarkText}
+      {/* 3-Layer Drifting & Cursor-Tracking Torch Watermark (strict DOM order) */}
+      <div className="kfp-footer__word" aria-hidden="true">
+        {copy.word}
+      </div>
+      <div className="kfp-footer__glow" aria-hidden="true" />
+      <div className="kfp-footer__fill" aria-hidden="true">
+        <div className="kfp-footer__word kfp-footer__word--lit">{copy.word}</div>
       </div>
 
-      <div className="kfp-edge relative z-10">
-        {/* Main Asymmetric Footer Grid */}
-        <div
-          className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start pb-16"
-          style={{ borderBottom: '1px solid var(--line-2)' }}
+      {/* Left Intro Block */}
+      <div className="kfp-footer__intro">
+        <a
+          href="#/"
+          onClick={(e) => handleRoute(e, 'home', '#/')}
+          className="kfp-footer__brand"
+          aria-label="Kishore Film Productions — Home"
         >
-          {/* LEFT COLUMN */}
-          <div className="lg:col-span-8 flex flex-col gap-12">
-            <div>
-              <div className="flex items-center gap-3">
-                <KfCrownMark />
-                <span className="kfp-section-eyebrow">
-                  Contact &amp; Collaborations
-                </span>
-              </div>
-              <h2 className="kfp-h-stack mb-8">
-                <span className="block kfp-h-thin">
-                  {isFilms
-                    ? "Let's Create"
-                    : isAbout
-                      ? "Let's Build"
-                      : isAwards
-                        ? "Let's Honour"
-                        : isContact
-                          ? "Let's Start"
-                          : "Let's Produce"}
-                </span>
-                <span className="block kfp-h-black">
-                  {isFilms
-                    ? 'Cinema.'
-                    : isAbout
-                      ? 'Legacy.'
-                      : isAwards
-                        ? 'Excellence.'
-                        : isContact
-                          ? 'Talking.'
-                          : 'Music.'}
-                </span>
-              </h2>
+          <KfCrownMark className="kfp-footer__crest" />
+          <span className="kfp-footer__brand-text">
+            <span className="kfp-footer__brand-top">KISHORE FILM</span>
+            <span className="kfp-footer__brand-bot">PRODUCTIONS</span>
+          </span>
+        </a>
 
-              {/* Pill Newsletter / Connect Form */}
-              <form
-                onSubmit={handleQuickConnect}
-                className="max-w-lg flex flex-col sm:flex-row gap-2.5 p-1.5 rounded-full"
-                style={{
-                  backgroundColor: 'var(--surface)',
-                  boxShadow: 'inset 0 0 0 1px var(--line-2)',
-                }}
-              >
-                <label htmlFor={`kfp-quick-email-${mode}`} className="sr-only">
-                  Your email
-                </label>
-                <input
-                  id={`kfp-quick-email-${mode}`}
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Your email"
-                  className="flex-1 bg-transparent px-4 py-2.5 text-sm outline-none text-[var(--cream)] placeholder:text-[var(--faint)]"
-                />
-                <button
-                  type="submit"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold tracking-[0.14em] uppercase transition-transform hover:-translate-y-0.5 cursor-pointer shrink-0"
-                  style={{
-                    backgroundColor: 'var(--acc)',
-                    color: 'var(--ink)',
-                  }}
+        <h2 className="kfp-footer__h2">
+          <span className="kfp-footer__h2-thin">{copy.thin}</span>
+          <span className="kfp-footer__h2-black">{copy.black}</span>
+        </h2>
+
+        <p className="kfp-footer__sub">{copy.sub}</p>
+
+        {subscribedEmail ? (
+          <div className="kfp-subscribe is-confirmed" role="status" aria-live="polite">
+            <span className="kfp-subscribe__ok">
+              <Check className="w-4 h-4 shrink-0 stroke-[2.6]" />
+              <span className="truncate">Subscribed · {subscribedEmail}</span>
+            </span>
+            <button
+              type="button"
+              onClick={handleUndo}
+              className="kfp-subscribe__undo"
+            >
+              UNDO
+            </button>
+          </div>
+        ) : (
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className={`kfp-subscribe ${invalid ? 'is-invalid' : ''}`}
+          >
+            <label htmlFor="kfp-footer-email" className="sr-only">
+              Email address
+            </label>
+            <input
+              ref={inputRef}
+              id="kfp-footer-email"
+              type="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (invalid) setInvalid(false);
+              }}
+              placeholder={invalid ? 'Enter a valid email' : 'your@email.com'}
+              className="kfp-subscribe__input"
+              autoComplete="email"
+            />
+            <button type="submit" className="kfp-subscribe__btn">
+              SUBSCRIBE
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            </button>
+          </form>
+        )}
+      </div>
+
+      {/* Right Upper Link Grid */}
+      <div className="kfp-footer__cols">
+        <div>
+          <h3 className="kfp-footer__col-head">EXPLORE</h3>
+          <ul className="kfp-footer__list">
+            {EXPLORE_ITEMS.map((item) => (
+              <li key={item.route}>
+                <a
+                  href={item.hash}
+                  onClick={(e) => handleRoute(e, item.route, item.hash)}
+                  className="kfp-footer__link"
                 >
-                  Connect
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </form>
-            </div>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-            {/* 3 Link Columns */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-10">
-              <div>
-                <h3 className="font-mono-tab text-[10px] font-bold tracking-[0.22em] uppercase text-[var(--faint)] mb-4">
-                  {isFilms
-                    ? 'Films & Studio'
-                    : isAbout
-                      ? 'About Studio'
-                      : isAwards
-                        ? 'Awards & Archive'
-                        : isContact
-                          ? 'Contact Desk'
-                          : 'Music'}
-                </h3>
-                <ul className="space-y-2.5 text-sm">
-                  {exploreLinks.map((item) => (
-                    <li key={item.href}>
-                      <a
-                        href={item.href}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          scrollTo(item.href);
-                        }}
-                        className="text-[var(--muted)] hover:text-[var(--acc)] font-medium transition-colors"
-                      >
-                        {item.label}
-                      </a>
-                    </li>
-                  ))}
-                  {onSwitchRoute && (
-                    <li className="pt-1 flex flex-col items-start gap-2">
-                      {mode !== 'music' && (
-                        <button
-                          type="button"
-                          onClick={() => onSwitchRoute('home')}
-                          className="font-bold hover:opacity-80 transition-opacity cursor-pointer"
-                          style={{ color: 'var(--acc)' }}
-                        >
-                          Music Home →
-                        </button>
-                      )}
-                      {mode !== 'films' && (
-                        <button
-                          type="button"
-                          onClick={() => onSwitchRoute('films-production')}
-                          className="font-bold hover:opacity-80 transition-opacity cursor-pointer"
-                          style={{ color: 'var(--acc)' }}
-                        >
-                          Films &amp; Production →
-                        </button>
-                      )}
-                      {mode !== 'about' && (
-                        <button
-                          type="button"
-                          onClick={() => onSwitchRoute('about')}
-                          className="font-bold hover:opacity-80 transition-opacity cursor-pointer"
-                          style={{ color: 'var(--acc)' }}
-                        >
-                          About Us →
-                        </button>
-                      )}
-                      {mode !== 'awards' && (
-                        <button
-                          type="button"
-                          onClick={() => onSwitchRoute('awards-gallery')}
-                          className="font-bold hover:opacity-80 transition-opacity cursor-pointer"
-                          style={{ color: 'var(--acc)' }}
-                        >
-                          Awards &amp; Gallery →
-                        </button>
-                      )}
-                      {mode !== 'contact' && (
-                        <button
-                          type="button"
-                          onClick={() => onSwitchRoute('contact')}
-                          className="font-bold hover:opacity-80 transition-opacity cursor-pointer"
-                          style={{ color: 'var(--acc)' }}
-                        >
-                          Contact Page →
-                        </button>
-                      )}
-                    </li>
-                  )}
-                </ul>
-              </div>
-
-              <div>
-                <h3 className="font-mono-tab text-[10px] font-bold tracking-[0.22em] uppercase text-[var(--faint)] mb-4">
-                  {isFilms || isAbout || isContact ? 'Platforms' : 'Listen & Watch'}
-                </h3>
-                <ul className="space-y-2.5 text-sm mb-5">
-                  {SEEN_ON_PLATFORMS.map((p) => (
-                    <li key={p.name}>
-                      <button
-                        type="button"
-                        onClick={() => onToast(`${p.name}: ${p.note}`)}
-                        className="text-[var(--muted)] hover:text-[var(--acc)] font-medium transition-colors cursor-pointer"
-                      >
-                        {p.name}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <div className="flex flex-wrap gap-3 font-mono-tab text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted)]">
-                  {SOCIAL_LINKS.map((s) =>
-                    s.url ? (
-                      <a
-                        key={s.label}
-                        href={s.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:text-[var(--acc)] transition-colors"
-                      >
-                        {s.label} ↗
-                      </a>
-                    ) : (
-                      <button
-                        key={s.label}
-                        type="button"
-                        onClick={() => onToast(`${s.label}: ${s.status}`)}
-                        className="hover:text-[var(--acc)] transition-colors cursor-pointer"
-                      >
-                        {s.label}
-                      </button>
-                    )
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="font-mono-tab text-[10px] font-bold tracking-[0.22em] uppercase text-[var(--faint)] mb-4">
-                  Studio
-                </h3>
-                <div className="space-y-4 text-sm text-[var(--muted)]">
-                  <div className="flex items-start gap-2">
-                    <MapPin
-                      className="w-4 h-4 mt-0.5 shrink-0"
-                      style={{ color: 'var(--acc)' }}
-                    />
-                    <span className="text-[var(--cream)] font-medium">
-                      Mumbai, Maharashtra, India
-                    </span>
-                  </div>
-                  <p className="text-xs leading-relaxed text-[var(--faint)]">
-                    Honouring Legacy. Creating Cinema. Inspiring Generations.
-                  </p>
+        <div>
+          <h3 className="kfp-footer__col-head">PLATFORMS</h3>
+          <ul className="kfp-footer__list">
+            {PLATFORM_ITEMS.map((item) => (
+              <li key={item.label}>
+                {item.url ? (
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="kfp-footer__link"
+                  >
+                    {item.label}
+                  </a>
+                ) : (
                   <button
                     type="button"
                     onClick={() =>
-                      onOpenEnquiry(
-                        isFilms
-                          ? 'Films & Production Enquiry'
-                          : isAbout
-                            ? 'Studio & Partnership Enquiry'
-                            : 'Music Video Enquiry'
-                      )
+                      onToast(`${item.label}: ${item.note ?? 'Official Partner'}`)
                     }
-                    className="inline-flex items-center gap-1.5 font-mono-tab text-[11px] font-bold tracking-[0.14em] uppercase hover:opacity-80 transition-opacity cursor-pointer"
-                    style={{ color: 'var(--acc)' }}
+                    className="kfp-footer__link"
                   >
-                    Start an Enquiry
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    {item.label}
                   </button>
-                </div>
-              </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="kfp-footer__studio-col">
+          <h3 className="kfp-footer__col-head">STUDIO</h3>
+          <div className="kfp-footer__studio-items">
+            <div>
+              <div className="kfp-footer__studio-lbl">Location</div>
+              <div className="kfp-footer__studio-val">Mumbai, India</div>
             </div>
-          </div>
-
-          {/* RIGHT: Solid #1b1a18 Rounded BUSINESS ENQUIRIES Card */}
-          <div className="lg:col-span-4 lg:mt-6">
-            <div
-              className="rounded-[16px] p-7 sm:p-8 flex flex-col justify-between gap-7"
-              style={{
-                backgroundColor: '#1b1a18',
-                border: '1px solid rgba(245, 237, 216, 0.14)',
-                boxShadow: '0 24px 60px rgba(0, 0, 0, 0.5)',
-              }}
-            >
-              <div>
-                <div
-                  className="font-mono-tab text-[10px] font-bold tracking-[0.2em] uppercase mb-2.5"
-                  style={{ color: 'var(--acc)' }}
-                >
-                  {isFilms
-                    ? 'Production Enquiries'
-                    : isAbout
-                      ? 'Studio & Partnerships'
-                      : 'Music & Label Desk'}
-                </div>
-                <h3 className="text-2xl font-black uppercase tracking-tight text-[var(--cream)] leading-tight mb-3">
-                  {isFilms
-                    ? 'Start Your Next Production'
-                    : isAbout
-                      ? 'Write the Next Chapter'
-                      : 'Launch Your Next Release'}
-                </h3>
-                <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed mb-6">
-                  {isFilms
-                    ? 'Booking feature films, brand commercials, OTT originals, television shows, and celebrity line production out of Mumbai.'
-                    : isAbout
-                      ? 'Partner with Kishore Film Productions across feature cinema, commercials, music videos, and line production out of Mumbai.'
-                      : 'Producing high-impact music videos, label singles, artist collaborations, and 4K visual rollouts out of Mumbai.'}
-                </p>
-
-                {/* Highlight Stats inside Card */}
-                <div
-                  className="grid grid-cols-2 gap-3 pt-5"
-                  style={{ borderTop: '1px solid var(--line-2)' }}
-                >
-                  <div
-                    className="rounded-xl p-3.5"
-                    style={{
-                      backgroundColor: '#121110',
-                      border: '1px solid rgba(245, 237, 216, 0.1)',
-                    }}
-                  >
-                    <div className="text-xl font-black text-[var(--cream)]">
-                      {isFilms ? '200+' : isAbout ? '2017' : '55+'}
-                    </div>
-                    <div className="font-mono-tab text-[9px] uppercase tracking-[0.14em] text-[var(--faint)] mt-0.5">
-                      {isFilms
-                        ? 'Ad Shoots'
-                        : isAbout
-                          ? 'Established'
-                          : 'Music Videos'}
-                    </div>
-                  </div>
-                  <div
-                    className="rounded-xl p-3.5"
-                    style={{
-                      backgroundColor: '#121110',
-                      border: '1px solid rgba(245, 237, 216, 0.1)',
-                    }}
-                  >
-                    <div className="text-xl font-black text-[var(--cream)]">
-                      {isFilms ? '17' : isAbout ? '5' : '1.1M+'}
-                    </div>
-                    <div className="font-mono-tab text-[9px] uppercase tracking-[0.14em] text-[var(--faint)] mt-0.5">
-                      {isFilms ? 'Services' : isAbout ? 'Honours' : 'Top Song'}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenEnquiry(
-                    isFilms
-                      ? 'Films & Production Enquiry'
-                      : isAbout
-                        ? 'Studio & Partnership Enquiry'
-                        : 'Music Video Enquiry'
-                  )
-                }
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs font-bold tracking-[0.14em] uppercase transition-transform hover:-translate-y-0.5 cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--acc)',
-                  color: 'var(--ink)',
-                }}
+            <div>
+              <div className="kfp-footer__studio-lbl">Established</div>
+              <div className="kfp-footer__studio-val">December 2017</div>
+            </div>
+            <div>
+              <div className="kfp-footer__studio-lbl">Enquiries</div>
+              <a
+                href="#/contact"
+                onClick={(e) => handleRoute(e, 'contact', '#/contact')}
+                className="kfp-footer__studio-cta"
               >
-                Open Enquiry Form
-                <ArrowRight className="w-4 h-4" />
-              </button>
+                Write to us →
+              </a>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Vivid High-Contrast Live-Theme-Reactive Horizontal Marquee Band */}
-      <div className="kfp-marquee-band" aria-hidden="true">
-        <div className="kfp-marquee-track">
-          {[...marqueeItems, ...marqueeItems, ...marqueeItems].map(
-            (phrase, idx) => {
-              const variant =
-                idx % 3 === 0
-                  ? 'is-cream'
-                  : idx % 3 === 1
-                    ? 'is-accent'
-                    : 'is-outline';
-              return (
-                <span key={`${phrase}-${idx}`} className="kfp-marquee-item">
-                  <span className={`kfp-marquee-word ${variant}`}>
-                    {phrase}
-                  </span>
-                  <span className="kfp-marquee-star">✦</span>
+      {/* Right Lower Studio Snapshot Card */}
+      <div className="kfp-footer__card">
+        <div className="kfp-footer__card-head">
+          <div className="min-w-0">
+            <div className="kfp-footer__col-head kfp-footer__card-eyebrow">
+              STUDIO SNAPSHOT
+            </div>
+            <div className="kfp-footer__card-title">{copy.cardTitle}</div>
+          </div>
+          <button
+            type="button"
+            onClick={handleEnquire}
+            className="kfp-footer__enquire"
+          >
+            ENQUIRE
+            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+          </button>
+        </div>
+
+        <div className="kfp-footer__stats">
+          {SNAPSHOT_STATS.map((st) => (
+            <div key={st.label} className="kfp-footer__stat">
+              <div className="kfp-footer__stat-val">{st.value}</div>
+              <div className="kfp-footer__stat-lbl">{st.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Full-Bleed Solid Accent Marquee Strip (continuous, no pause on hover) */}
+      <div className="kfp-footer__band" aria-hidden="true">
+        <div className="kfp-footer__marquee">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="kfp-footer__marquee-group">
+              {MARQUEE_PHRASES.map((phrase, idx) => (
+                <span key={`${dup}-${idx}`} className="kfp-footer__marquee-item">
+                  <span>{phrase}</span>
+                  <span className="kfp-footer__marquee-star">✦</span>
                 </span>
-              );
-            }
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Bottom Legal / Meta Bar */}
+      <div className="kfp-footer__bottom">
+        <div className="kfp-footer__copy">
+          © 2027 Kishore Film Productions. All rights reserved.
+        </div>
+
+        <div className="kfp-footer__socials">
+          {SOCIAL_ITEMS.map((s) =>
+            s.url ? (
+              <a
+                key={s.label}
+                href={s.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="kfp-footer__social"
+              >
+                {s.label}
+              </a>
+            ) : (
+              <button
+                key={s.label}
+                type="button"
+                onClick={() => onToast(`${s.label}: ${s.note ?? 'Official handle'}`)}
+                className="kfp-footer__social"
+              >
+                {s.label}
+              </button>
+            )
           )}
         </div>
-      </div>
 
-      {/* Bottom Legal Bar + Back to Top */}
-      <div className="kfp-edge py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-        <p className="text-xs text-[var(--muted)]">
-          © 2026 Kishore Film Productions · Born from Legacy. Driven by Vision.
-          Defined by Cinema.
-        </p>
-
-        <button
-          type="button"
-          onClick={() =>
-            scrollTo(
-              isFilms
-                ? '#films-top'
-                : isAbout
-                  ? '#about-top'
-                  : isAwards
-                    ? '#awards-top'
-                    : isContact
-                      ? '#contact-top'
-                      : '#top'
-            )
-          }
-          className="inline-flex items-center gap-2 font-mono-tab text-[10px] font-bold tracking-[0.18em] uppercase text-[var(--cream)] hover:text-[var(--acc)] transition-colors cursor-pointer"
-        >
-          Back to Top
-          <ArrowUp className="w-3.5 h-3.5" />
-        </button>
+        <div className="kfp-footer__meta-right">
+          <a
+            href="#/about"
+            onClick={(e) => handleRoute(e, 'about', '#/about')}
+            className="kfp-footer__meta-link"
+          >
+            About
+          </a>
+          <a
+            href="#/contact"
+            onClick={(e) => handleRoute(e, 'contact', '#/contact')}
+            className="kfp-footer__meta-link"
+          >
+            Contact
+          </a>
+          <button
+            type="button"
+            onClick={handleBackToTop}
+            className="kfp-footer__top-btn"
+          >
+            BACK TO TOP
+            <ArrowUp className="w-3.5 h-3.5 shrink-0" />
+          </button>
+        </div>
       </div>
     </footer>
   );
